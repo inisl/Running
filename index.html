@@ -325,6 +325,32 @@ h1, h2, h3, p {
   cursor: pointer;
 }
 
+.mini-act-group {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.mini-btn {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 500 11px var(--sans);
+  cursor: pointer;
+}
+
+.mini-btn:hover {
+  border-color: var(--plan);
+  color: var(--plan);
+}
+
+.mini-btn.del:hover {
+  border-color: var(--crit);
+  color: var(--crit);
+}
+
 .chk-label {
   display: inline-flex;
   align-items: center;
@@ -430,282 +456,6 @@ h1, h2, h3, p {
   display: block;
   flex-shrink: 0;
   box-shadow: 0 0 6px rgba(76, 217, 100, 0.6);
-}
-
-.hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-  margin-top: 14px;
-}
-
-.hero-meta .sync {
-  margin-top: 0;
-}
-
-.quick-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: var(--hero-accent);
-  color: #10234f;
-  font: 600 11px var(--mono);
-  cursor: pointer;
-  text-decoration: none;
-  transition: filter 0.15s ease, transform 0.1s ease;
-}
-
-.quick-btn:hover {
-  filter: brightness(1.06);
-}
-
-/* ==========================================================================
-   UPDATE DATA MANDIRI & BACKUP PANEL
-   ========================================================================== */
-.upd-details summary {
-  list-style: none;
-  cursor: pointer;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  user-select: none;
-}
-
-.upd-details summary::-webkit-details-marker {
-  display: none;
-}
-
-.upd-toggle-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  color: var(--ink);
-  font: 500 11px var(--mono);
-}
-
-.upd-details[open] .upd-toggle-pill::after {
-  content: " ▲";
-}
-
-.upd-details:not([open]) .upd-toggle-pill::after {
-  content: " ▼";
-}
-
-.upd-body {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-
-.upd-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 14px;
-}
-
-.upd-tab {
-  padding: 7px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  color: var(--ink-2);
-  font: 500 12px var(--sans);
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-}
-
-.upd-tab[aria-selected="true"] {
-  background: var(--hero);
-  color: #fff;
-  border-color: var(--hero);
-}
-
-.upd-grid {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  background: var(--surface-2);
-  padding: 12px;
-  border-radius: 8px;
-}
-
-@media (min-width: 680px) {
-  .upd-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.upd-grid label {
-  display: grid;
-  gap: 4px;
-  font: 500 10.5px var(--mono);
-  color: var(--ink-2);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.upd-grid .span2 {
-  grid-column: span 2;
-}
-
-.upd-grid .full {
-  grid-column: 1 / -1;
-}
-
-@media (max-width: 520px) {
-  .upd-grid {
-    grid-template-columns: 1fr;
-  }
-  .upd-grid .span2 {
-    grid-column: span 1;
-  }
-}
-
-.upd-grid input,
-.upd-grid select {
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font: 400 13.5px var(--sans);
-  min-width: 0;
-}
-
-.btn-primary {
-  padding: 9px 15px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--hero);
-  color: #fff;
-  font: 600 13px var(--sans);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.btn-primary:hover {
-  filter: brightness(1.12);
-}
-
-.btn-secondary {
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--ink);
-  font: 500 13px var(--sans);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.btn-secondary:hover {
-  background: var(--surface-2);
-}
-
-.btn-danger {
-  padding: 8px 14px;
-  border: 1px solid var(--crit);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--crit);
-  font: 600 13px var(--sans);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.btn-danger.armed {
-  background: var(--crit);
-  color: #fff;
-}
-
-.upd-status {
-  margin-top: 10px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 12.5px;
-  background: color-mix(in srgb, var(--good) 12%, transparent);
-  color: var(--good);
-  border: 1px solid color-mix(in srgb, var(--good) 30%, transparent);
-}
-
-.upd-status.err {
-  background: color-mix(in srgb, var(--crit) 12%, transparent);
-  color: var(--crit);
-  border-color: color-mix(in srgb, var(--crit) 30%, transparent);
-}
-
-.log-list {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-}
-
-.log-item {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  font-size: 12.5px;
-}
-
-.log-item .del-x {
-  padding: 3px 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--ink-2);
-  font: 500 11px var(--sans);
-  cursor: pointer;
-}
-
-.log-item .del-x:hover {
-  border-color: var(--crit);
-  color: var(--crit);
-}
-
-.backup-box {
-  display: grid;
-  gap: 12px;
-  background: var(--surface-2);
-  padding: 14px;
-  border-radius: 8px;
-}
-
-.backup-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-}
-
-.backup-note {
-  font-size: 12.5px;
-  color: var(--ink-2);
-  line-height: 1.5;
 }
 
 .tl-bar {
@@ -1659,7 +1409,7 @@ tr.race td {
         </div>
         <div class="up-tabs" role="tablist">
           <button type="button" class="up-tab" role="tab" aria-selected="true" data-tab="pane-auto">Auto-Sync Otomatis</button>
-          <button type="button" class="up-tab" role="tab" aria-selected="false" data-tab="pane-manual">Input Manual</button>
+          <button type="button" class="up-tab" role="tab" aria-selected="false" data-tab="pane-manual">Input / Edit Aktivitas</button>
           <button type="button" class="up-tab" role="tab" aria-selected="false" data-tab="pane-wk">Mingguan &amp; Pemulihan</button>
           <button type="button" class="up-tab" role="tab" aria-selected="false" data-tab="pane-backup">Backup / Reset</button>
         </div>
@@ -1700,9 +1450,10 @@ tr.race td {
           </div>
         </div>
 
-        <!-- TAB 2: INPUT MANUAL -->
+        <!-- TAB 2: INPUT / EDIT MANUAL -->
         <div class="up-pane" id="pane-manual" role="tabpanel" hidden>
           <form id="manual-form">
+            <input type="hidden" name="editId" id="man-edit-id" value="">
             <div class="up-grid">
               <label class="up-field">Tanggal<input type="date" name="date" required></label>
               <label class="up-field">Jenis Aktivitas
@@ -1713,14 +1464,15 @@ tr.race td {
                   <option value="walk">Jalan Santai (Walking)</option>
                 </select>
               </label>
-              <label class="up-field">Jarak (km)<input type="number" name="km" step="0.01" min="0" placeholder="5.60"></label>
+              <label class="up-field">Jarak (km)<input type="number" name="km" step="0.01" min="0" placeholder="5.00"></label>
               <label class="up-field">Durasi (menit)<input type="number" name="duration" min="1" placeholder="60" required></label>
               <label class="up-field">HR Rata-rata (bpm)<input type="number" name="avgHr" min="40" max="220" placeholder="144"></label>
               <label class="up-field">HR Maks (bpm)<input type="number" name="maxHr" min="40" max="230" placeholder="162"></label>
               <label class="up-field span-2">Sumber / Catatan<input type="text" name="note" maxlength="80" placeholder="treadmill / outdoor / upper body"></label>
             </div>
             <div class="up-row">
-              <button type="submit" class="btn-pri">Simpan Aktivitas</button>
+              <button type="submit" class="btn-pri" id="man-submit-btn">Simpan Aktivitas</button>
+              <button type="button" class="btn-sec" id="man-cancel-edit" hidden>Batal Edit</button>
               <span id="man-msg" style="font-size:12.5px;color:var(--good)"></span>
             </div>
           </form>
@@ -1793,7 +1545,7 @@ tr.race td {
       <section class="card" id="tpl">
         <div class="card-head">
           <h2 id="tpl-title">Template mingguan</h2>
-          <span class="chip now" id="tpl-badge">Minggu 4 · 23–29 Nov 2026</span>
+          <span class="chip now" id="tpl-badge">Minggu 5 · 30 Nov–6 Des 2026</span>
         </div>
         <ul class="days" id="days"></ul>
       </section>
@@ -1883,7 +1635,7 @@ tr.race td {
 <script>
 (function() {
   /* ========================================================================
-     1. THEME TOGGLE (Auto / Light / Dark)
+1. THEME TOGGLE (Auto / Light / Dark)
      ======================================================================== */
   var themeBtn = document.getElementById('theme-toggle');
   var THEME_KEY = 'hm2027_theme_v1';
@@ -1912,7 +1664,7 @@ tr.race td {
   });
 
   /* ========================================================================
-     2. PROGRAM DATA & CONSTANTS
+2. PROGRAM DATA & CONSTANTS
      ======================================================================== */
   var START = Date.UTC(2026, 10, 2); // Senin, 2 Nov 2026 (W1)
   var DAY = 864e5;
@@ -1934,9 +1686,34 @@ tr.race td {
   var dmyS = function(s) { var p = pd(s); return p.d + ' ' + MON[p.m - 1]; };
   var rngS = function(a, b) { var x = pd(a), z = pd(b); return x.m === z.m ? x.d + '–' + z.d + ' ' + MON[x.m - 1] : dmyS(a) + ' – ' + dmyS(b); };
 
-  // Referensi tanggal sinkronisasi dashboard (29 Nov 2026 = Akhir Minggu 4)
-  var todayU = Date.UTC(2026, 10, 29);
-  var CUR = Math.max(0, Math.min(N - 1, Math.floor((todayU - START) / (7 * DAY)))); // index 3 = Minggu 4
+  // Normalisasi tanggal agar tahan terhadap ISO UTC shift dari Google Sheets (GMT+7)
+  function normDateStr(raw) {
+    if (!raw) return '';
+    var s = String(raw).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    if (s.indexOf('T') >= 0) {
+      var parsed = new Date(s);
+      if (!isNaN(parsed.getTime())) {
+        return parsed.getFullYear() + '-' +
+          String(parsed.getMonth() + 1).padStart(2, '0') + '-' +
+          String(parsed.getDate()).padStart(2, '0');
+      }
+    }
+    var m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if (m) {
+      return m[3] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0');
+    }
+    return s.slice(0, 10);
+  }
+
+  // Tanggal hari ini mengikuti kalender lokal perangkat secara real-time
+  function getRealTodayUTC() {
+    var now = new Date();
+    return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+
+  var todayU = getRealTodayUTC();
+  var CUR = Math.max(0, Math.min(N - 1, Math.floor((todayU - START) / (7 * DAY))));
   var started = todayU >= START;
   var phWeeks = function(p) { var a = []; WK.forEach(function(w, i) { if (w[4] === p) a.push(i); }); return a; };
 
@@ -2103,9 +1880,19 @@ tr.race td {
         saveSyncCfg();
       }
       var w = JSON.parse(localStorage.getItem(USER_LOGS_KEY) || '[]');
-      if (Array.isArray(w)) userWorkouts = w;
+      if (Array.isArray(w)) {
+        userWorkouts = w.map(function(item) {
+          item.date = normDateStr(item.date);
+          return item;
+        });
+      }
       var h = JSON.parse(localStorage.getItem(USER_HEALTH_KEY) || '[]');
-      if (Array.isArray(h)) userHealthLogs = h;
+      if (Array.isArray(h)) {
+        userHealthLogs = h.map(function(item) {
+          item.date = normDateStr(item.date);
+          return item;
+        });
+      }
     } catch (e) {}
   }
 
@@ -2122,7 +1909,7 @@ tr.race td {
   function workoutSig(w) {
     if (w && w.id) return 'id:' + String(w.id).trim();
     return [
-      String(w.date || ''),
+      normDateStr(w.date || ''),
       String(w.type || 'run').toLowerCase(),
       Number(w.duration || 0),
       Number(w.km || 0).toFixed(2)
@@ -2146,8 +1933,8 @@ tr.race td {
     HASOF = '2026-11-24';
 
     var latestDateU = isoU(ASOF);
-    userWorkouts.forEach(function(item) {
-      var dStr = String(item.date || '').slice(0, 10);
+    userWorkouts.forEach(function(item, idx) {
+      var dStr = normDateStr(item.date);
       var tU = isoU(dStr);
       if (isNaN(tU)) return;
       if (tU > latestDateU) {
@@ -2163,6 +1950,8 @@ tr.race td {
 
       if (!REC[dStr]) REC[dStr] = {};
       var r = REC[dStr];
+      if (!r._userIdxs) r._userIdxs = [];
+      r._userIdxs.push(idx);
 
       if (type === 'run') {
         r.run = Math.round(((r.run || 0) + km) * 100) / 100;
@@ -2205,7 +1994,7 @@ tr.race td {
     ZR.sort(function(a, b) { return isoU(a.d) - isoU(b.d); });
 
     userHealthLogs.forEach(function(h) {
-      var dStr = String(h.date || '').slice(0, 10);
+      var dStr = normDateStr(h.date);
       var tU = isoU(dStr);
       if (isNaN(tU)) return;
       if (tU > isoU(HASOF)) {
@@ -2248,11 +2037,9 @@ tr.race td {
       }
     });
 
-    if (latestDateU > todayU) {
-      todayU = latestDateU;
-      CUR = Math.max(0, Math.min(N - 1, Math.floor((todayU - START) / (7 * DAY))));
-      started = todayU >= START;
-    }
+    todayU = Math.max(getRealTodayUTC(), latestDateU);
+    CUR = Math.max(0, Math.min(N - 1, Math.floor((todayU - START) / (7 * DAY))));
+    started = todayU >= START;
   }
 
   function mergeCloudData(payload) {
@@ -2266,7 +2053,7 @@ tr.race td {
       if (!raw || !raw.date) return;
       var item = {
         id: raw.id || '',
-        date: String(raw.date).slice(0, 10),
+        date: normDateStr(raw.date),
         type: normWorkoutType(raw.type || raw.activityType),
         km: Number(raw.km || raw.distanceKm || 0),
         duration: Number(raw.duration || raw.durationMin || 0),
@@ -2287,7 +2074,7 @@ tr.race td {
     var hList = Array.isArray(hData) ? hData : (hData && typeof hData === 'object' ? [hData] : []);
     hList.forEach(function(h) {
       if (!h || !h.date) return;
-      var dStr = String(h.date).slice(0, 10);
+      var dStr = normDateStr(h.date);
       var idx = userHealthLogs.findIndex(function(x) { return x.date === dStr; });
       var rec = {
         date: dStr,
@@ -2418,7 +2205,7 @@ tr.race td {
   }
 
   /* ========================================================================
-     4. RACE CALENDAR STATE (LOCALSTORAGE PERSISTENCE)
+4. RACE CALENDAR STATE (LOCALSTORAGE PERSISTENCE)
      ======================================================================== */
   var RACES_KEY = 'hm2027_races_v1';
   var raceList = [];
@@ -2509,7 +2296,7 @@ tr.race td {
   }
 
   /* ========================================================================
-     5. RENDER FUNCTIONS
+5. RENDER FUNCTIONS
      ======================================================================== */
   function syncTxt() {
     var fmt = function(t) {
@@ -2700,7 +2487,8 @@ tr.race td {
 
     $('#days').innerHTML = D.map(function(d, k) {
       var t = d0.getTime() + k * DAY;
-      var rec = REC[iso(t)];
+      var dIso = iso(t);
+      var rec = REC[dIso];
       var isToday = (t === todayU);
       var st = rec ? 'done' : (d[3] === 'rest' ? 'rest' : (t < todayU ? 'missed' : 'planned'));
       var lbl = { done: 'Selesai', rest: 'Istirahat', missed: 'Terlewat', planned: 'Terjadwal' }[st];
@@ -2708,11 +2496,20 @@ tr.race td {
 
       if (rec) {
         var parts = [];
-        if (rec.run) parts.push('lari ' + f(rec.run) + ' km (' + (rec.src || 'treadmill') + ') · HR ' + rec.hr + ' / maks ' + rec.hrmax + ' bpm');
-        if (rec.bike) parts.push('sepeda statis ' + rec.bike + ' mnt · HR ' + rec.bhr + ' / maks ' + rec.bmax + ' bpm');
+        if (rec.run) parts.push('lari ' + f(rec.run) + ' km (' + (rec.src || 'treadmill') + ')' + (rec.hr ? ' · HR ' + rec.hr + ' / maks ' + rec.hrmax + ' bpm' : ''));
+        if (rec.bike) parts.push('sepeda statis ' + rec.bike + ' mnt' + (rec.bhr ? ' · HR ' + rec.bhr + ' / maks ' + rec.bmax + ' bpm' : ''));
         if (rec.str) parts.push('beban ' + rec.str + ' mnt');
         if (rec.walk) parts.push('jalan ' + f(rec.walk) + ' km (tidak dihitung ke km lari)');
-        a2 = '<p class="a">Tercatat: ' + parts.join(' · ') + '</p>';
+
+        var actionBtns = '';
+        if (rec._userIdxs && rec._userIdxs.length) {
+          var lastIdx = rec._userIdxs[rec._userIdxs.length - 1];
+          actionBtns = '<div class="mini-act-group">' +
+            '<button type="button" class="mini-btn" data-edit-idx="' + lastIdx + '">Edit jarak/sesi</button>' +
+            '<button type="button" class="mini-btn del" data-del-idx="' + lastIdx + '">Hapus</button>' +
+          '</div>';
+        }
+        a2 = '<p class="a">Tercatat: ' + parts.join(' · ') + '</p>' + actionBtns;
       }
 
       return '<li class="day' + (isToday ? ' today' : '') + '">' +
@@ -2724,7 +2521,7 @@ tr.race td {
   }
 
   /* ========================================================================
-     6. SVG CHARTS & INTERACTIVE TOOLTIPS
+6. SVG CHARTS & INTERACTIVE TOOLTIPS
      ======================================================================== */
   function barPath(x0, x1, yt, yb, r) {
     r = Math.min(r, (x1 - x0) / 2, Math.max(0, yb - yt));
@@ -2968,7 +2765,7 @@ tr.race td {
   }
 
   /* ========================================================================
-     7. ACHIEVEMENT BOXES & TABLES
+7. ACHIEVEMENT BOXES & TABLES
      ======================================================================== */
   var STAT = { hit: 'Tercapai', near: 'Hampir', low: 'Di bawah target', over: 'Melebihi rencana', now: 'Berjalan' };
   var GL = { hit: '✓', near: '≈', low: '↓', over: '↑', now: '●' };
@@ -3093,7 +2890,7 @@ tr.race td {
   }
 
   /* ========================================================================
-     8. FORM & EVENT HANDLERS
+8. FORM & EVENT HANDLERS
      ======================================================================== */
   $('#rc-form').addEventListener('submit', function(e) {
     e.preventDefault();
@@ -3143,7 +2940,7 @@ tr.race td {
   $('#b-may').addEventListener('click', function() { weekTable('may'); });
 
   /* ========================================================================
-     8B. SYNC PANEL UI & MANUAL / BACKUP HANDLERS
+     8B. SYNC PANEL UI & MANUAL / EDIT / BACKUP HANDLERS
      ======================================================================== */
   var syncPanel = $('#sync-panel');
   var openSyncBtn = $('#open-sync-btn');
@@ -3155,17 +2952,70 @@ tr.race td {
     openSyncBtn.setAttribute('aria-expanded', String(open));
   }
 
+  function switchTab(tabId) {
+    document.querySelectorAll('.up-tab').forEach(function(t) {
+      t.setAttribute('aria-selected', String(t.dataset.tab === tabId));
+    });
+    document.querySelectorAll('.up-pane').forEach(function(p) {
+      p.hidden = (p.id !== tabId);
+    });
+  }
+
   openSyncBtn.addEventListener('click', function() { toggleSyncPanel(); });
   closeSyncBtn.addEventListener('click', function() { toggleSyncPanel(false); });
 
   document.querySelectorAll('.up-tab').forEach(function(tab) {
-    tab.addEventListener('click', function() {
-      document.querySelectorAll('.up-tab').forEach(function(t) { t.setAttribute('aria-selected', 'false'); });
-      document.querySelectorAll('.up-pane').forEach(function(p) { p.hidden = true; });
-      tab.setAttribute('aria-selected', 'true');
-      var target = document.getElementById(tab.dataset.tab);
-      if (target) target.hidden = false;
-    });
+    tab.addEventListener('click', function() { switchTab(tab.dataset.tab); });
+  });
+
+  function startEditWorkout(idx) {
+    var w = userWorkouts[idx];
+    if (!w) return;
+    toggleSyncPanel(true);
+    switchTab('pane-manual');
+    var form = $('#manual-form');
+    $('#man-edit-id').value = String(idx);
+    form.querySelector('[name="date"]').value = normDateStr(w.date);
+    form.querySelector('[name="type"]').value = normWorkoutType(w.type);
+    form.querySelector('[name="km"]').value = w.km || '';
+    form.querySelector('[name="duration"]').value = w.duration || '';
+    form.querySelector('[name="avgHr"]').value = w.avgHr || '';
+    form.querySelector('[name="maxHr"]').value = w.maxHr || '';
+    form.querySelector('[name="note"]').value = w.note || '';
+    $('#man-submit-btn').textContent = 'Simpan Perubahan';
+    $('#man-cancel-edit').hidden = false;
+    syncPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function resetManualEditMode() {
+    var form = $('#manual-form');
+    form.reset();
+    $('#man-edit-id').value = '';
+    form.querySelector('[name="date"]').value = iso(todayU);
+    $('#man-submit-btn').textContent = 'Simpan Aktivitas';
+    $('#man-cancel-edit').hidden = true;
+  }
+
+  $('#man-cancel-edit').addEventListener('click', resetManualEditMode);
+
+  function deleteWorkoutByIndex(idx) {
+    if (!isNaN(idx) && userWorkouts[idx]) {
+      userWorkouts.splice(idx, 1);
+      saveUserWorkouts();
+      renderAllDashboard();
+    }
+  }
+
+  $('#days').addEventListener('click', function(e) {
+    var editBtn = e.target.closest('[data-edit-idx]');
+    if (editBtn) {
+      startEditWorkout(Number(editBtn.dataset.editIdx));
+      return;
+    }
+    var delBtn = e.target.closest('[data-del-idx]');
+    if (delBtn) {
+      deleteWorkoutByIndex(Number(delBtn.dataset.delIdx));
+    }
   });
 
   function renderCustomLogs() {
@@ -3176,24 +3026,28 @@ tr.race td {
       return;
     }
     var typeLabel = { run: 'Lari', str: 'Gym / Strength', bike: 'Sepeda Statis', walk: 'Jalan' };
-    list.innerHTML = userWorkouts.slice().reverse().slice(0, 12).map(function(w, revIdx) {
+    list.innerHTML = userWorkouts.slice().reverse().slice(0, 15).map(function(w, revIdx) {
       var realIdx = userWorkouts.length - 1 - revIdx;
       var detail = (w.km > 0 ? f(w.km) + ' km · ' : '') + (w.duration ? w.duration + ' mnt' : '') + (w.avgHr ? ' · HR ' + w.avgHr : '');
       return '<li class="log-item">' +
         '<div><b>' + esc(w.date) + ' · ' + (typeLabel[w.type] || w.type) + '</b><br><small>' + esc(detail) + (w.note ? ' · ' + esc(w.note) : '') + '</small></div>' +
-        '<button type="button" class="rc .x btn-sec" style="padding:3px 8px;font-size:11px" data-del-idx="' + realIdx + '">Hapus</button>' +
+        '<div class="mini-act-group">' +
+          '<button type="button" class="mini-btn" data-edit-idx="' + realIdx + '">Edit</button>' +
+          '<button type="button" class="mini-btn del" data-del-idx="' + realIdx + '">Hapus</button>' +
+        '</div>' +
       '</li>';
     }).join('');
   }
 
   $('#custom-log-list').addEventListener('click', function(e) {
-    var btn = e.target.closest('[data-del-idx]');
-    if (!btn) return;
-    var idx = Number(btn.dataset.delIdx);
-    if (!isNaN(idx) && userWorkouts[idx]) {
-      userWorkouts.splice(idx, 1);
-      saveUserWorkouts();
-      renderAllDashboard();
+    var editBtn = e.target.closest('[data-edit-idx]');
+    if (editBtn) {
+      startEditWorkout(Number(editBtn.dataset.editIdx));
+      return;
+    }
+    var delBtn = e.target.closest('[data-del-idx]');
+    if (delBtn) {
+      deleteWorkoutByIndex(Number(delBtn.dataset.delIdx));
     }
   });
 
@@ -3235,9 +3089,11 @@ tr.race td {
   $('#manual-form').addEventListener('submit', function(e) {
     e.preventDefault();
     var fd = new FormData(this);
+    var editId = String(fd.get('editId') || '');
+    var existingItem = (editId !== '' && userWorkouts[Number(editId)]) ? userWorkouts[Number(editId)] : null;
     var item = {
-      id: 'man-' + Date.now(),
-      date: String(fd.get('date') || ''),
+      id: existingItem && existingItem.id ? existingItem.id : ('man-' + Date.now()),
+      date: normDateStr(fd.get('date') || ''),
       type: String(fd.get('type') || 'run'),
       km: Number(fd.get('km') || 0),
       duration: Number(fd.get('duration') || 0),
@@ -3246,20 +3102,24 @@ tr.race td {
       note: String(fd.get('note') || '').trim()
     };
     if (!item.date) return;
-    userWorkouts.push(item);
+
+    if (existingItem) {
+      userWorkouts[Number(editId)] = item;
+    } else {
+      userWorkouts.push(item);
+    }
     saveUserWorkouts();
-    this.reset();
-    this.querySelector('[name="date"]').value = iso(todayU);
+    resetManualEditMode();
     renderAllDashboard();
     var msg = $('#man-msg');
-    msg.textContent = 'Tersimpan ke dashboard!';
+    msg.textContent = existingItem ? 'Perubahan disimpan!' : 'Tersimpan ke dashboard!';
     setTimeout(function() { msg.textContent = ''; }, 3000);
   });
 
   $('#health-form').addEventListener('submit', function(e) {
     e.preventDefault();
     var fd = new FormData(this);
-    var dStr = String(fd.get('date') || '');
+    var dStr = normDateStr(fd.get('date') || '');
     if (!dStr) return;
     var rec = {
       date: dStr,
@@ -3306,11 +3166,11 @@ tr.race td {
           saveRaces(raceList);
         }
         if (Array.isArray(obj.workouts)) {
-          userWorkouts = obj.workouts;
+          userWorkouts = obj.workouts.map(function(w) { w.date = normDateStr(w.date); return w; });
           saveUserWorkouts();
         }
         if (Array.isArray(obj.health)) {
-          userHealthLogs = obj.health;
+          userHealthLogs = obj.health.map(function(h) { h.date = normDateStr(h.date); return h; });
           saveUserHealth();
         }
         if (obj.syncCfg && typeof obj.syncCfg === 'object') {
@@ -3355,7 +3215,7 @@ tr.race td {
   });
 
   /* ========================================================================
-     9. INITIALIZATION & RESIZE OBSERVER
+9. INITIALIZATION & RESIZE OBSERVER
      ======================================================================== */
   loadStoredState();
   raceList = loadRaces();
