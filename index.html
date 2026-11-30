@@ -953,6 +953,7 @@ main .pad {
   flex-wrap: wrap;
   gap: 6px;
   justify-content: flex-end;
+  align-items: center;
 }
 
 .chip {
@@ -974,6 +975,27 @@ main .pad {
 .chip.missed {
   color: var(--crit);
   border-color: var(--crit);
+}
+
+.chip.off {
+  color: var(--ink-2);
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+
+.btn-off {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 11px var(--sans);
+  cursor: pointer;
+}
+
+.btn-off:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
 }
 
 @media (max-width: 560px) {
@@ -1860,6 +1882,7 @@ tr.race td {
   var SYNC_CFG_KEY = 'hm2027_sync_cfg_v1';
   var USER_LOGS_KEY = 'hm2027_user_logs_v1';
   var USER_HEALTH_KEY = 'hm2027_user_health_v1';
+  var OFF_DAYS_KEY = 'hm2027_off_days_v1';
 
   var syncCfg = {
     url: 'https://script.google.com/macros/s/AKfycbziTW421FhVwBqYgMiXO87SdNd_ZK0Ga6-B12_cW64LhESpN9jhSUTmgPOKRUTIetlJ/exec',
@@ -1868,6 +1891,7 @@ tr.race td {
   };
   var userWorkouts = [];
   var userHealthLogs = [];
+  var offDaysMap = {};
 
   function loadStoredState() {
     try {
@@ -1898,6 +1922,10 @@ tr.race td {
           return item;
         });
       }
+      var off = JSON.parse(localStorage.getItem(OFF_DAYS_KEY) || '{}');
+      if (off && typeof off === 'object') {
+        offDaysMap = off;
+      }
     } catch (e) {}
   }
 
@@ -1909,6 +1937,9 @@ tr.race td {
   }
   function saveUserHealth() {
     try { localStorage.setItem(USER_HEALTH_KEY, JSON.stringify(userHealthLogs)); } catch (e) {}
+  }
+  function saveOffDays() {
+    try { localStorage.setItem(OFF_DAYS_KEY, JSON.stringify(offDaysMap)); } catch (e) {}
   }
 
   function workoutSig(w) {
@@ -2541,8 +2572,9 @@ tr.race td {
       var dIso = iso(t);
       var rec = REC[dIso];
       var isToday = (t === todayU);
-      var st = rec ? 'done' : (d[3] === 'rest' ? 'rest' : (t < todayU ? 'missed' : 'planned'));
-      var lbl = { done: 'Selesai', rest: 'Istirahat', missed: 'Terlewat', planned: 'Terjadwal' }[st];
+      var isOff = !!offDaysMap[dIso];
+      var st = rec ? 'done' : (d[3] === 'rest' ? 'rest' : (isOff ? 'off' : (t < todayU ? 'missed' : 'planned')));
+      var lbl = { done: 'Selesai', rest: 'Istirahat', off: 'Off / Libur', missed: 'Terlewat', planned: 'Terjadwal' }[st];
       var a2 = '';
 
       if (rec) {
@@ -2563,10 +2595,19 @@ tr.race td {
         a2 = '<p class="a">Tercatat: ' + parts.join(' · ') + '</p>' + actionBtns;
       }
 
+      var canToggleOff = !rec && d[3] !== 'rest';
+      var offBtnHtml = canToggleOff
+        ? '<button type="button" class="btn-off" data-off-date="' + dIso + '">' + (isOff ? 'Batal Off' : 'Tandai Off') + '</button>'
+        : '';
+
       return '<li class="day' + (isToday ? ' today' : '') + '">' +
         '<div class="d"><b>' + DAYN[k] + (isToday ? ' · hari ini' : '') + '</b><span>' + dm(new Date(t)) + '</span></div>' +
         '<div class="m"><b>' + d[0] + '</b><p>' + d[1] + '</p>' + a2 + '</div>' +
-        '<div class="chips">' + (d[2] ? '<span class="chip">' + d[2] + '</span>' : '') + '<span class="chip ' + (st === 'done' ? 'done' : st === 'missed' ? 'missed' : '') + '">' + lbl + '</span></div>' +
+        '<div class="chips">' +
+          (d[2] ? '<span class="chip">' + d[2] + '</span>' : '') +
+          '<span class="chip ' + (st === 'done' ? 'done' : st === 'missed' ? 'missed' : st === 'off' ? 'off' : '') + '">' + lbl + '</span>' +
+          offBtnHtml +
+        '</div>' +
       '</li>';
     }).join('');
   }
@@ -3058,6 +3099,15 @@ tr.race td {
   }
 
   $('#days').addEventListener('click', function(e) {
+    var offBtn = e.target.closest('[data-off-date]');
+    if (offBtn) {
+      var dOff = offBtn.dataset.offDate;
+      if (offDaysMap[dOff]) delete offDaysMap[dOff];
+      else offDaysMap[dOff] = true;
+      saveOffDays();
+      template();
+      return;
+    }
     var editBtn = e.target.closest('[data-edit-idx]');
     if (editBtn) {
       startEditWorkout(Number(editBtn.dataset.editIdx));
@@ -3196,7 +3246,8 @@ tr.race td {
       syncCfg: syncCfg,
       races: raceList,
       workouts: userWorkouts,
-      health: userHealthLogs
+      health: userHealthLogs,
+      offDays: offDaysMap
     }, null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -3224,6 +3275,10 @@ tr.race td {
         if (Array.isArray(obj.health)) {
           userHealthLogs = obj.health.map(function(h) { h.date = normDateStr(h.date); return h; });
           saveUserHealth();
+        }
+        if (obj.offDays && typeof obj.offDays === 'object') {
+          offDaysMap = obj.offDays;
+          saveOffDays();
         }
         if (obj.syncCfg && typeof obj.syncCfg === 'object') {
           syncCfg = Object.assign(syncCfg, obj.syncCfg);
@@ -3257,9 +3312,11 @@ tr.race td {
     this.textContent = 'Reset ke Data Awal';
     userWorkouts = [];
     userHealthLogs = [];
+    offDaysMap = {};
     raceList = DEFAULT_RACES.map(function(r) { return Object.assign({}, r); });
     saveUserWorkouts();
     saveUserHealth();
+    saveOffDays();
     saveRaces(raceList);
     updateResetVisibility(raceList);
     renderAllDashboard();
