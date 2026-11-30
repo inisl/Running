@@ -759,6 +759,11 @@ main .pad {
   color: var(--ink-2);
 }
 
+.bd.gcal {
+  background: color-mix(in srgb, var(--plan) 16%, transparent);
+  color: var(--plan);
+}
+
 .rc .x {
   display: block;
   margin: 6px 0 0 auto;
@@ -1416,7 +1421,7 @@ tr.race td {
 
         <!-- TAB 1: AUTO-SYNC OTOMATIS -->
         <div class="up-pane" id="pane-auto" role="tabpanel">
-          <p style="font-size:13px;color:var(--ink-2)">Hubungkan endpoint <b>Google Apps Script Web App</b> yang menerima kiriman otomatis dari <b>iOS Shortcuts</b> setiap kali Anda selesai aktivitas Lari (<i>Running</i>) atau Gym (<i>Strength Training</i>) di Apple Watch / Strava.</p>
+          <p style="font-size:13px;color:var(--ink-2)">Hubungkan endpoint <b>Google Apps Script Web App</b> yang menerima kiriman otomatis dari <b>iOS Shortcuts</b> dan jadwal lomba dari <b>Google Calendar</b> Anda.</p>
           <form id="auto-sync-form" style="margin-top:12px">
             <label class="up-field">
               URL Google Apps Script Web App (atau parameter ?sync_url=...)
@@ -1446,7 +1451,7 @@ tr.race td {
           </div>
           <div class="schema-box">
             <b>Format JSON yang dibaca otomatis dari endpoint GET Anda:</b><br>
-            <code>{"workouts":[{"id":"hk-101","date":"2026-11-30","type":"run","km":5.6,"duration":58,"avgHr":143,"maxHr":154,"note":"Easy Run"},{"id":"hk-102","date":"2026-11-30","type":"str","duration":45,"note":"Upper Push"}],"health":{"date":"2026-11-30","rhr":57,"hrv":63,"vo2max":29.4}}</code>
+            <code>{"workouts":[...],"health":[...],"events":[{"id":"gcal-1","name":"Jakarta Run 10K","date":"2027-02-14","dist":"10K"}]}</code>
           </div>
         </div>
 
@@ -1675,7 +1680,6 @@ tr.race td {
   var nf1 = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   var f1 = function(v) { return nf1.format(v); };
 
-  // Helper tanggal, string & pace
   var weekDate = function(i) { return new Date(START + i * 7 * DAY); };
   var dm = function(d) { return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
   var esc = function(t) { return String(t).replace(/[&<>"]/g, function(c) { return '&#' + c.charCodeAt(0) + ';'; }); };
@@ -1686,7 +1690,6 @@ tr.race td {
   var dmyS = function(s) { var p = pd(s); return p.d + ' ' + MON[p.m - 1]; };
   var rngS = function(a, b) { var x = pd(a), z = pd(b); return x.m === z.m ? x.d + '–' + z.d + ' ' + MON[x.m - 1] : dmyS(a) + ' – ' + dmyS(b); };
 
-  // Normalisasi tanggal agar tahan terhadap ISO UTC shift dari Google Sheets (GMT+7)
   function normDateStr(raw) {
     if (!raw) return '';
     var s = String(raw).trim();
@@ -1706,7 +1709,6 @@ tr.race td {
     return s.slice(0, 10);
   }
 
-  // Tanggal hari ini mengikuti kalender lokal perangkat secara real-time
   function getRealTodayUTC() {
     var now = new Date();
     return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1717,7 +1719,6 @@ tr.race td {
   var started = todayU >= START;
   var phWeeks = function(p) { var a = []; WK.forEach(function(w, i) { if (w[4] === p) a.push(i); }); return a; };
 
-  // [long run km, total km, interval, catatan, fase, easy run km per sesi, interval km]
   var WK = [
     [8, 24.2, "5 km", "Base building", 1, 5.6, 5],
     [8.5, 24.7, "5 km", "Base building", 1, 5.6, 5],
@@ -1860,7 +1861,11 @@ tr.race td {
   var USER_LOGS_KEY = 'hm2027_user_logs_v1';
   var USER_HEALTH_KEY = 'hm2027_user_health_v1';
 
-  var syncCfg = { url: '', autoOnLoad: true, lastSync: '' };
+  var syncCfg = {
+    url: 'https://script.google.com/macros/s/AKfycbziTW421FhVwBqYgMiXO87SdNd_ZK0Ga6-B12_cW64LhESpN9jhSUTmgPOKRUTIetlJ/exec',
+    autoOnLoad: true,
+    lastSync: ''
+  };
   var userWorkouts = [];
   var userHealthLogs = [];
 
@@ -1868,7 +1873,7 @@ tr.race td {
     try {
       var c = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || 'null');
       if (c && typeof c === 'object') {
-        syncCfg.url = String(c.url || '');
+        if (c.url) syncCfg.url = String(c.url);
         syncCfg.autoOnLoad = c.autoOnLoad !== false;
         syncCfg.lastSync = String(c.lastSync || '');
       }
@@ -2043,7 +2048,7 @@ tr.race td {
   }
 
   function mergeCloudData(payload) {
-    if (!payload || typeof payload !== 'object') return { addedWorkouts: 0, updatedHealth: false };
+    if (!payload || typeof payload !== 'object') return { addedWorkouts: 0, updatedHealth: false, addedEvents: 0 };
     var workouts = Array.isArray(payload) ? payload : (payload.workouts || payload.activities || []);
     var existingSigs = {};
     userWorkouts.forEach(function(w) { existingSigs[workoutSig(w)] = true; });
@@ -2087,9 +2092,47 @@ tr.race td {
       updatedHealth = true;
     });
 
+    // Sinkronisasi jadwal event lari dari Google Calendar
+    var addedEvents = 0;
+    if (Array.isArray(payload.events)) {
+      var existingRaceKeys = {};
+      raceList.forEach(function(r) {
+        var k = String(r.name || '').toLowerCase().replace(/[^a-z0-9]/g, '') + '|' + normDateStr(r.date);
+        existingRaceKeys[k] = true;
+        if (r.id) existingRaceKeys['id:' + r.id] = true;
+      });
+
+      payload.events.forEach(function(ev) {
+        if (!ev || !ev.name || !ev.date) return;
+        var dStr = normDateStr(ev.date);
+        var eStr = ev.endDate ? normDateStr(ev.endDate) : '';
+        var k = String(ev.name).toLowerCase().replace(/[^a-z0-9]/g, '') + '|' + dStr;
+        var idKey = ev.id ? ('id:' + ev.id) : '';
+        if (!existingRaceKeys[k] && (!idKey || !existingRaceKeys[idKey])) {
+          existingRaceKeys[k] = true;
+          if (idKey) existingRaceKeys[idKey] = true;
+          var newRace = {
+            id: ev.id || ('gcal-' + Date.now() + '-' + addedEvents),
+            name: String(ev.name).trim(),
+            date: dStr,
+            dist: String(ev.dist || 'Lainnya'),
+            note: String(ev.note || 'Google Calendar').trim(),
+            fromGcal: true
+          };
+          if (eStr && eStr !== dStr) newRace.endDate = eStr;
+          raceList.push(newRace);
+          addedEvents++;
+        }
+      });
+
+      if (addedEvents > 0) {
+        saveRaces(raceList);
+      }
+    }
+
     if (added > 0) saveUserWorkouts();
     if (updatedHealth) saveUserHealth();
-    return { addedWorkouts: added, updatedHealth: updatedHealth };
+    return { addedWorkouts: added, updatedHealth: updatedHealth, addedEvents: addedEvents };
   }
 
   function renderAllDashboard() {
@@ -2143,7 +2186,9 @@ tr.race td {
 
       if (helpBox) helpBox.hidden = true;
       statusEl.className = 'status-pill ok';
-      statusEl.textContent = 'Tersinkronisasi otomatis (' + jam + ') · ' + res.addedWorkouts + ' sesi baru dimuat' + (res.updatedHealth ? ' + metrik Apple Watch diperbarui' : '');
+      statusEl.textContent = 'Tersinkronisasi (' + jam + ') · ' + res.addedWorkouts + ' latihan baru' +
+        (res.addedEvents > 0 ? ' · +' + res.addedEvents + ' jadwal Calendar' : '') +
+        (res.updatedHealth ? ' · Apple Watch diperbarui' : '');
     }
 
     function tryJsonpFallback(origErr) {
@@ -2303,7 +2348,7 @@ tr.race td {
       var p = t.split('-').map(Number);
       return p[2] + ' ' + MON[p[1] - 1] + ' ' + p[0];
     };
-    var autoBadge = syncCfg.url ? (' · Auto-Sync aktif' + (syncCfg.lastSync ? ' (' + syncCfg.lastSync + ')' : '')) : '';
+    var autoBadge = syncCfg.url ? (' · Auto-Sync + Calendar aktif' + (syncCfg.lastSync ? ' (' + syncCfg.lastSync + ')' : '')) : '';
     $('#sync-txt').textContent = 'Strava · sinkron ' + fmt(ASOF) + ' · Apple Health sampai ' + fmt(HASOF) + autoBadge;
   }
 
@@ -2416,6 +2461,12 @@ tr.race td {
       badge.className = 'bd ' + (past ? 'fin' : 'up');
       badge.textContent = r.status || (past ? 'FINISHED' : 'UPCOMING');
       nmE.appendChild(badge);
+      if (r.fromGcal) {
+        var gBadge = document.createElement('span');
+        gBadge.className = 'bd gcal';
+        gBadge.textContent = 'CALENDAR';
+        nmE.appendChild(gBadge);
+      }
       m.appendChild(nmE);
       if (r.note) {
         var nt = document.createElement('div');
@@ -3079,7 +3130,8 @@ tr.race td {
       $('#paste-json-sync').value = '';
       $('#sync-help-box').hidden = true;
       statusEl.className = 'status-pill ok';
-      statusEl.textContent = 'Berhasil memuat JSON (' + jam + ') · ' + res.addedWorkouts + ' sesi baru ditambahkan';
+      statusEl.textContent = 'Berhasil memuat JSON (' + jam + ') · ' + res.addedWorkouts + ' sesi baru' +
+        (res.addedEvents > 0 ? ' · +' + res.addedEvents + ' jadwal Calendar' : '');
     } catch (e) {
       statusEl.className = 'status-pill err';
       statusEl.textContent = 'Teks JSON tidak valid. Pastikan menyalin seluruh isi dari tab baru.';
