@@ -2175,19 +2175,23 @@ tr.race td {
         var eStr = ev.endDate ? normDateStr(ev.endDate) : '';
         var k = String(ev.name).toLowerCase().replace(/[^a-z0-9]/g, '') + '|' + dStr;
         var idKey = ev.id ? ('id:' + ev.id) : '';
+        var candidate = {
+          id: ev.id || ('gcal-' + Date.now() + '-' + addedEvents),
+          name: String(ev.name).trim(),
+          date: dStr,
+          dist: String(ev.dist || 'Lainnya'),
+          note: String(ev.note || 'Sinkron dari Google Calendar').trim(),
+          fromGcal: true
+        };
+        if (eStr && eStr !== dStr) candidate.endDate = eStr;
+
+        // Abaikan sesi latihan harian agar tidak masuk ke Kalender Lomba
+        if (isTrainingSession(candidate)) return;
+
         if (!existingRaceKeys[k] && (!idKey || !existingRaceKeys[idKey])) {
           existingRaceKeys[k] = true;
           if (idKey) existingRaceKeys[idKey] = true;
-          var newRace = {
-            id: ev.id || ('gcal-' + Date.now() + '-' + addedEvents),
-            name: String(ev.name).trim(),
-            date: dStr,
-            dist: String(ev.dist || 'Lainnya'),
-            note: String(ev.note || 'Google Calendar').trim(),
-            fromGcal: true
-          };
-          if (eStr && eStr !== dStr) newRace.endDate = eStr;
-          raceList.push(newRace);
+          raceList.push(candidate);
           addedEvents++;
         }
       });
@@ -2317,27 +2321,55 @@ tr.race td {
   }
 
   /* ========================================================================
-     4. RACE CALENDAR STATE (LOCALSTORAGE PERSISTENCE)
+     4. RACE CALENDAR STATE (LOCALSTORAGE PERSISTENCE & TRAINING FILTER)
      ======================================================================== */
   var RACES_KEY = 'hm2027_races_v1';
   var raceList = [];
+
+  // Filter: abaikan jadwal latihan harian agar tidak masuk ke Kalender Lomba & Riwayat
+  function isTrainingSession(r) {
+    if (!r) return true;
+    var name = String(r.name || '').toLowerCase();
+    var note = String(r.note || '').toLowerCase();
+    var dist = String(r.dist || '').toLowerCase();
+
+    // Pola nama sesi latihan rutin
+    var trainingRegex = /\b(easy\s*run|long\s*run|interval|strides|tempo|recovery\s*run|push|pull|lower\s*body|upper\s*body|strength|gym|sepeda|cycling|mobility|rest\s*day|jalan\s*santai|warm\s*up|cool\s*down)\b/i;
+    if (trainingRegex.test(name)) return true;
+
+    // Jika berasal dari Google Calendar namun bukan event lomba resmi
+    if ((r.fromGcal || note.indexOf('sinkron dari google calendar') >= 0 || note.indexOf('google calendar') >= 0) && (dist === 'lainnya' || dist === '')) {
+      var raceKeywordRegex = /\b(race|lomba|marathon|half\s*marathon|\bhm\b|\bfm\b|\b5k\b|\b10k\b|\b15k\b|\b21k\b|\b42k\b|hyrox|run\s*\d+|jakim|maybank|bfi|jrf|capital\s*market)\b/i;
+      if (!raceKeywordRegex.test(name)) return true;
+    }
+
+    return false;
+  }
 
   function loadRaces() {
     try {
       var raw = localStorage.getItem(RACES_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length) return parsed;
+        if (Array.isArray(parsed) && parsed.length) {
+          // Bersihkan item latihan harian yang sudah terlanjur tersimpan di localStorage
+          var cleaned = parsed.filter(function(r) { return !isTrainingSession(r); });
+          if (cleaned.length !== parsed.length) {
+            saveRaces(cleaned);
+          }
+          return cleaned.length ? cleaned : DEFAULT_RACES.map(function(r) { return Object.assign({}, r); });
+        }
       }
     } catch (e) {}
     return DEFAULT_RACES.map(function(r) { return Object.assign({}, r); });
   }
 
   function saveRaces(rows) {
+    var cleanRows = (rows || []).filter(function(r) { return !isTrainingSession(r); });
     try {
-      localStorage.setItem(RACES_KEY, JSON.stringify(rows));
+      localStorage.setItem(RACES_KEY, JSON.stringify(cleanRows));
     } catch (e) {}
-    updateResetVisibility(rows);
+    updateResetVisibility(cleanRows);
   }
 
   function updateResetVisibility(rows) {
@@ -2348,7 +2380,7 @@ tr.race td {
   function normEv(rows) {
     var seen = {}, out = [];
     (rows || []).forEach(function(r) {
-      if (!r || !r.name || isNaN(isoU(r.date))) return;
+      if (!r || !r.name || isNaN(isoU(r.date)) || isTrainingSession(r)) return;
       var key = String(r.name).toLowerCase().replace(/[^a-z0-9]/g, '') + '|' + r.date;
       var o = seen[key];
       if (!o) {
@@ -2389,7 +2421,7 @@ tr.race td {
     });
 
     (rows || []).forEach(function(r) {
-      if (!r || !r.name || (r.endDate && r.endDate !== r.date)) return;
+      if (!r || !r.name || isTrainingSession(r) || (r.endDate && r.endDate !== r.date)) return;
       var t = isoU(r.date);
       var i = Math.floor((t - START) / (7 * DAY));
       if (isNaN(t) || i < 0 || i >= N || new Date(t).getUTCDay() !== 0 || WK[i].ev) return;
@@ -3304,7 +3336,7 @@ tr.race td {
       try {
         var obj = JSON.parse(String(reader.result || '{}'));
         if (Array.isArray(obj.races)) {
-          raceList = obj.races;
+          raceList = obj.races.filter(function(r) { return !isTrainingSession(r); });
           saveRaces(raceList);
         }
         if (Array.isArray(obj.workouts)) {
