@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Roadmap Running 2027</title>
+<title>Roadmap Half Marathon 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -137,6 +137,7 @@ h1, h2, h3, p {
 
 .hero-top {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
@@ -172,7 +173,7 @@ h1, h2, h3, p {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  flex-shrink: 0;
+  max-width: 100%;
 }
 
 .sync-toggle-btn {
@@ -1480,15 +1481,14 @@ tr.race td {
 
         <!-- TAB 1: AUTO-SYNC OTOMATIS -->
         <div class="up-pane" id="pane-auto" role="tabpanel">
-          <p style="font-size:13px;color:var(--ink-2)">Hubungkan endpoint <b>Google Apps Script Web App</b> yang menerima kiriman otomatis dari <b>iOS Shortcuts</b> dan jadwal lomba dari <b>Google Calendar</b> Anda.</p>
           <form id="auto-sync-form" style="margin-top:12px">
             <label class="up-field">
               URL Google Apps Script Web App (atau parameter ?sync_url=...)
               <input type="url" id="sync-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec" autocomplete="off">
             </label>
             <div class="up-row">
-              <button type="submit" class="btn-pri">Simpan &amp; Sinkronkan Sekarang</button>
-              <label class="chk-label">
+              <button type="submit" class="btn-pri" id="sync-submit-btn">Simpan &amp; Sinkronkan Sekarang</button>
+              <label class="chk-label" id="auto-sync-label">
                 <input type="checkbox" id="auto-sync-chk" checked>
                 Auto-Sync saat halaman dibuka
               </label>
@@ -1496,21 +1496,11 @@ tr.race td {
           </form>
           <div class="status-pill" id="auto-sync-status">Status: Menunggu konfigurasi URL Web App</div>
           <div id="sync-help-box" style="margin-top:8px;font-size:12.5px;color:var(--ink-2)" hidden>
-            <a id="test-sync-link" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--plan);font-weight:600">Buka URL Web App di tab baru untuk diagnosa ↗</a>
-            <ul style="margin:6px 0 0;padding-left:18px;line-height:1.5">
-              <li>Pastikan URL berakhiran <b>/exec</b> (bukan <code>/edit</code>).</li>
-              <li>Saat Deploy di Apps Script, pastikan <b>Who has access</b> dipilih <b>Anyone (Siapa saja)</b>.</li>
-              <li>Pastikan di Google Sheets sudah ada dua tab bernama persis <b>Workouts</b> dan <b>Health</b>.</li>
-              <li>Jika dibuka di preview terisolasi (sandbox), klik tautan di atas, salin teks JSON yang muncul, lalu tempel di kotak di bawah ini:</li>
-            </ul>
+            <a id="test-sync-link" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--plan);font-weight:600">Buka URL Web App di tab baru ↗</a>
             <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
               <input type="text" id="paste-json-sync" placeholder='Tempel teks {"workouts":...} dari tab baru di sini' style="flex:1;min-width:220px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);font:400 12.5px var(--mono)">
               <button type="button" class="btn-sec" id="apply-paste-sync">Muat JSON</button>
             </div>
-          </div>
-          <div class="schema-box">
-            <b>Format JSON yang dibaca otomatis dari endpoint GET Anda:</b><br>
-            <code>{"workouts":[...],"health":[...],"events":[{"id":"gcal-1","name":"Jakarta Run 10K","date":"2027-02-14","dist":"10K"}]}</code>
           </div>
         </div>
 
@@ -1561,7 +1551,6 @@ tr.race td {
 
         <!-- TAB 4: BACKUP / RESET -->
         <div class="up-pane" id="pane-backup" role="tabpanel" hidden>
-          <p style="font-size:13px;color:var(--ink-2)">Cadangkan seluruh data sinkronisasi otomatis, aktivitas manual, dan kalender lomba Anda ke file JSON, atau pulihkan di perangkat lain.</p>
           <div class="up-row">
             <button type="button" class="btn-pri" id="export-json-btn">Export Cadangan (.json)</button>
             <label class="btn-sec" style="cursor:pointer">
@@ -1706,11 +1695,13 @@ tr.race td {
   var themeModes = ['auto', 'light', 'dark'];
   var themeLabels = { auto: 'Tema: Otomatis', light: 'Tema: Terang', dark: 'Tema: Gelap' };
 
+  var hostTheme = document.documentElement.getAttribute('data-theme');
   function applyTheme(mode) {
     if (mode === 'light' || mode === 'dark') {
       document.documentElement.setAttribute('data-theme', mode);
     } else {
-      document.documentElement.removeAttribute('data-theme');
+      if (hostTheme) document.documentElement.setAttribute('data-theme', hostTheme);
+      else document.documentElement.removeAttribute('data-theme');
       mode = 'auto';
     }
     themeBtn.textContent = themeLabels[mode];
@@ -1851,7 +1842,8 @@ tr.race td {
     '2026-11-25': { str: 49, walk: 2.0 },
     '2026-11-27': { run: 7.85, src: 'treadmill, jarak Strava', hr: 147, hrmax: 165, str: 21 },
     '2026-11-28': { bike: 60, bhr: 137, bmax: 148 },
-    '2026-11-29': { run: 5.34, src: 'Strava, waktu bergerak 45:51', hr: 167, hrmax: 180 }
+    '2026-11-29': { run: 5.34, src: 'Strava, waktu bergerak 45:51', hr: 167, hrmax: 180 },
+    '2026-12-01': { run: 5, src: 'treadmill, 58 menit', hr: 142, hrmax: 164, str: 25 }
   };
 
   var BASE_HEALTH = {
@@ -1896,21 +1888,23 @@ tr.race td {
     { d: '2026-11-23', dur: 60, km: 5.7, avg: 141, max: 151, min: 101 },
     { d: '2026-11-24', dur: 60, km: 5.3, avg: 147, max: 166, min: 123 },
     { d: '2026-11-27', dur: 60, km: 7.85, avg: 147, max: 165, min: 121 },
-    { d: '2026-11-29', dur: 46, km: 5.34, avg: 167, max: 180, min: 118 }
+    { d: '2026-11-29', dur: 46, km: 5.34, avg: 167, max: 180, min: 118 },
+    { d: '2026-12-01', dur: 58, km: 5, avg: 142, max: 164, min: 117 }
   ];
 
   var BASE_ACT = {
     0: { km: 32.22, runs: 6, str: 2 },
     1: { km: 28.03, runs: 5, str: 3 },
     2: { km: 35.07, runs: 4, str: 3 },
-    3: { km: 24.19, runs: 4, str: 3 }
+    3: { km: 24.19, runs: 4, str: 3 },
+    4: { km: 5, runs: 1, str: 1 }
   };
 
   var REC = {};
   var HEALTH = {};
   var ZR = [];
   var ACT = {};
-  var ASOF = '2026-11-29';
+  var ASOF = '2026-12-01';
   var HASOF = '2026-11-24';
 
   /* ========================================================================
@@ -1989,6 +1983,13 @@ tr.race td {
     ].join('|');
   }
 
+  var BASE_CUTOFF = '2026-12-01';   // data dasar sudah memuat latihan sampai tanggal ini
+  var BASE_HEALTH_END = '2026-11-24';
+
+  function isManualEntry(w) { return String(w.id || '').indexOf('man-') === 0 && !w.sync; }
+  function inBaseData(w) { return !isManualEntry(w) && normDateStr(w.date) <= BASE_CUTOFF; }
+  function contentSig(w) { return workoutSig(Object.assign({}, w, { id: '' })); }
+
   function normWorkoutType(raw) {
     var t = String(raw || 'run').toLowerCase().trim();
     if (t === 'str' || t.indexOf('strength') >= 0 || t.indexOf('gym') >= 0 || t.indexOf('weight') >= 0 || t.indexOf('beban') >= 0) return 'str';
@@ -2002,14 +2003,14 @@ tr.race td {
     HEALTH = JSON.parse(JSON.stringify(BASE_HEALTH));
     ZR = BASE_ZR.slice();
     ACT = JSON.parse(JSON.stringify(BASE_ACT));
-    ASOF = '2026-11-29';
+    ASOF = '2026-12-01';
     HASOF = '2026-11-24';
 
     var latestDateU = isoU(ASOF);
     userWorkouts.forEach(function(item, idx) {
       var dStr = normDateStr(item.date);
       var tU = isoU(dStr);
-      if (isNaN(tU)) return;
+      if (isNaN(tU) || inBaseData(item)) return;
       if (tU > latestDateU) {
         latestDateU = tU;
         ASOF = dStr;
@@ -2032,14 +2033,14 @@ tr.race td {
         if (avgHr > 0) r.hr = r.hr ? Math.round((r.hr + avgHr) / 2) : avgHr;
         if (maxHr > 0) r.hrmax = Math.max(r.hrmax || 0, maxHr);
 
-        if (avgHr > 0 || km > 0) {
+        if (avgHr > 0) {
           ZR.push({
             d: dStr,
             dur: dur || Math.round(km * 9),
             km: km,
-            avg: avgHr || 145,
-            max: maxHr || (avgHr ? avgHr + 12 : 160),
-            min: avgHr ? Math.max(85, avgHr - 25) : 110
+            avg: avgHr,
+            max: maxHr || avgHr,
+            min: null
           });
         }
       } else if (type === 'str') {
@@ -2066,10 +2067,12 @@ tr.race td {
 
     ZR.sort(function(a, b) { return isoU(a.d) - isoU(b.d); });
 
-    userHealthLogs.forEach(function(h) {
+    userHealthLogs.slice().sort(function(a, b) { return isoU(a.date) - isoU(b.date); }).forEach(function(h) {
       var dStr = normDateStr(h.date);
       var tU = isoU(dStr);
       if (isNaN(tU)) return;
+      // tanggal yang sudah tercakup data dasar tidak dihitung dua kali
+      if (tU >= isoU(BASE_HEALTH.weeks[0].start) && tU <= isoU(BASE_HEALTH_END)) return;
       if (tU > isoU(HASOF)) {
         HASOF = dStr;
         HEALTH.asof = dStr;
@@ -2087,30 +2090,25 @@ tr.race td {
 
       if (rhr > 0 || hrv > 0) {
         var dayOfWk = new Date(tU).getUTCDay();
-        var diffToMon = (dayOfWk === 0 ? -6 : 1 - dayOfWk);
-        var monU = tU + diffToMon * DAY;
-        var sunU = monU + 6 * DAY;
+        var monU = tU + (dayOfWk === 0 ? -6 : 1 - dayOfWk) * DAY;
         var monStr = iso(monU);
-        var sunStr = iso(sunU);
-
         var targetWk = HEALTH.weeks.find(function(wk) { return wk.start === monStr; });
         if (!targetWk) {
-          targetWk = { start: monStr, end: sunStr, rhr: rhr || 60, rhr_n: 0, hrv: hrv || 55, hrv_n: 0 };
+          targetWk = { start: monStr, end: iso(monU + 6 * DAY), rhr: 0, rhr_n: 0, hrv: 0, hrv_n: 0 };
           HEALTH.weeks.push(targetWk);
           HEALTH.weeks.sort(function(a, b) { return isoU(a.start) - isoU(b.start); });
         }
-        if (rhr > 0) {
-          targetWk.rhr = rhr;
-          targetWk.rhr_n = Math.max(5, targetWk.rhr_n + 1);
-        }
-        if (hrv > 0) {
-          targetWk.hrv = hrv;
-          targetWk.hrv_n = Math.max(5, targetWk.hrv_n + 1);
-        }
+        var addMean = function(key, v) {
+          var n = targetWk[key + '_n'];
+          targetWk[key] = (targetWk[key] * n + v) / (n + 1);
+          targetWk[key + '_n'] = n + 1;
+        };
+        if (rhr > 0) addMean('rhr', rhr);
+        if (hrv > 0) addMean('hrv', hrv);
       }
     });
 
-    todayU = Math.max(getRealTodayUTC(), latestDateU);
+    todayU = getRealTodayUTC();
     CUR = Math.max(0, Math.min(N - 1, Math.floor((todayU - START) / (7 * DAY))));
     started = todayU >= START;
   }
@@ -2119,7 +2117,11 @@ tr.race td {
     if (!payload || typeof payload !== 'object') return { addedWorkouts: 0, updatedHealth: false, addedEvents: 0 };
     var workouts = Array.isArray(payload) ? payload : (payload.workouts || payload.activities || []);
     var existingSigs = {};
-    userWorkouts.forEach(function(w) { existingSigs[workoutSig(w)] = true; });
+    userWorkouts.forEach(function(w) {
+      existingSigs[workoutSig(w)] = true;
+      existingSigs[contentSig(w)] = true;
+      if (w.srcSig) existingSigs[w.srcSig] = true;
+    });
 
     var added = 0;
     workouts.forEach(function(raw) {
@@ -2132,11 +2134,13 @@ tr.race td {
         duration: Number(raw.duration || raw.durationMin || 0),
         avgHr: Number(raw.avgHr || raw.avgHR || 0),
         maxHr: Number(raw.maxHr || raw.maxHR || 0),
-        note: String(raw.note || raw.source || 'Auto-Sync').trim()
+        note: String(raw.note || raw.source || 'Auto-Sync').trim(),
+        sync: true
       };
       var sig = workoutSig(item);
-      if (!existingSigs[sig]) {
+      if (!existingSigs[sig] && !existingSigs[contentSig(item)]) {
         existingSigs[sig] = true;
+        existingSigs[contentSig(item)] = true;
         userWorkouts.push(item);
         added++;
       }
@@ -2161,20 +2165,14 @@ tr.race td {
     });
 
     var addedEvents = 0;
-    if (Array.isArray(payload.events)) {
-      var existingRaceKeys = {};
-      raceList.forEach(function(r) {
-        var k = String(r.name || '').toLowerCase().replace(/[^a-z0-9]/g, '') + '|' + normDateStr(r.date);
-        existingRaceKeys[k] = true;
-        if (r.id) existingRaceKeys['id:' + r.id] = true;
-      });
+    if (Array.isArray(payload.events) && canWrite) {
+      var takenDates = {};
+      raceList.forEach(function(r) { takenDates[normDateStr(r.date)] = true; });
 
       payload.events.forEach(function(ev) {
         if (!ev || !ev.name || !ev.date) return;
         var dStr = normDateStr(ev.date);
         var eStr = ev.endDate ? normDateStr(ev.endDate) : '';
-        var k = String(ev.name).toLowerCase().replace(/[^a-z0-9]/g, '') + '|' + dStr;
-        var idKey = ev.id ? ('id:' + ev.id) : '';
         var candidate = {
           id: ev.id || ('gcal-' + Date.now() + '-' + addedEvents),
           name: String(ev.name).trim(),
@@ -2186,19 +2184,12 @@ tr.race td {
         if (eStr && eStr !== dStr) candidate.endDate = eStr;
 
         // Abaikan sesi latihan harian agar tidak masuk ke Kalender Lomba
-        if (isTrainingSession(candidate)) return;
+        if (isNaN(isoU(dStr)) || isTrainingSession(candidate) || takenDates[dStr]) return;
 
-        if (!existingRaceKeys[k] && (!idKey || !existingRaceKeys[idKey])) {
-          existingRaceKeys[k] = true;
-          if (idKey) existingRaceKeys[idKey] = true;
-          raceList.push(candidate);
-          addedEvents++;
-        }
+        takenDates[dStr] = true;
+        addRace(candidate);
+        addedEvents++;
       });
-
-      if (addedEvents > 0) {
-        saveRaces(raceList);
-      }
     }
 
     if (added > 0) saveUserWorkouts();
@@ -2235,6 +2226,13 @@ tr.race td {
     }
 
     if (testLink) testLink.href = url;
+
+    if (IN_CLAUDE) {
+      statusEl.className = 'status-pill';
+      statusEl.textContent = 'Di claude.ai koneksi langsung diblokir. Buka link, salin teksnya, tempel di bawah.';
+      if (helpBox) helpBox.hidden = false;
+      return;
+    }
 
     if (/\/edit(\?|$|#)/.test(url)) {
       statusEl.className = 'status-pill err';
@@ -2325,6 +2323,64 @@ tr.race td {
      ======================================================================== */
   var RACES_KEY = 'hm2027_races_v1';
   var raceList = [];
+  var IN_CLAUDE = !!(window.claude && window.claude.use);
+  var raceColl = null;           // database lomba milik artifact
+  var canWrite = !IN_CLAUDE;     // di luar claude.ai: simpan di browser
+  var raceDbError = '';
+
+  var raceKey = function(r) { return String(r.name || '').toLowerCase().replace(/[^a-z0-9]/g, '') + '|' + normDateStr(r.date); };
+  var raceFail = function(text) { var m = $('#rc-msg'); m.hidden = false; m.textContent = text; };
+
+  function addRace(rec) {
+    if (raceColl) {
+      var doc = Object.assign({}, rec);
+      delete doc.id;
+      raceColl.add(doc).catch(function() { raceFail('Gagal menyimpan lomba. Coba lagi.'); });
+      return;
+    }
+    raceList.push(rec);
+    saveRaces(raceList);
+    syncAllRaceDependents();
+  }
+
+  function removeRace(r) {
+    var key = raceKey(r);
+    if (raceColl) {
+      raceList.filter(function(x) { return raceKey(x) === key; }).forEach(function(x) {
+        raceColl.doc(x.id).delete().catch(function() { raceFail('Gagal menghapus. Coba lagi.'); });
+      });
+      return;
+    }
+    raceList = raceList.filter(function(x) { return raceKey(x) !== key; });
+    saveRaces(raceList);
+    syncAllRaceDependents();
+  }
+
+  function initRaceDb() {
+    if (!IN_CLAUDE) return;
+    var fail = function() {
+      raceDbError = 'Daftar lomba tersimpan belum bisa dimuat; yang tampil daftar bawaan.';
+      renderRaces();
+    };
+    var timer = setTimeout(fail, 10000);
+    Promise.all([window.claude.use('db'), window.claude.use('user')]).then(function(res) {
+      var db = res[0], user = res[1];
+      if (!db) { clearTimeout(timer); fail(); return; }
+      var coll = db.collection('races');
+      Promise.resolve(user && user.canEdit ? user.canEdit() : false).then(function(v) {
+        canWrite = !!v;
+        renderRaces();
+      }).catch(function() {});
+      coll.onSnapshot(function(snap) {
+        clearTimeout(timer);
+        raceColl = coll;
+        raceDbError = '';
+        raceList = snap.docs.map(function(d) { var o = Object.assign({}, d.data() || {}); o.id = d.id; return o; });
+        updateResetVisibility(raceList);
+        syncAllRaceDependents();
+      }, function() { clearTimeout(timer); fail(); });
+    }).catch(function() { clearTimeout(timer); fail(); });
+  }
 
   // Filter: abaikan jadwal latihan harian agar tidak masuk ke Kalender Lomba & Riwayat
   function isTrainingSession(r) {
@@ -2332,6 +2388,9 @@ tr.race td {
     var name = String(r.name || '').toLowerCase();
     var note = String(r.note || '').toLowerCase();
     var dist = String(r.dist || '').toLowerCase();
+
+    // Lomba yang Anda tambahkan sendiri tidak disaring
+    if (!r.fromGcal && note.indexOf('google calendar') < 0) return false;
 
     // Pola nama sesi latihan rutin
     var trainingRegex = /\b(easy\s*run|long\s*run|interval|strides|tempo|recovery\s*run|push|pull|lower\s*body|upper\s*body|strength|gym|sepeda|cycling|mobility|rest\s*day|jalan\s*santai|warm\s*up|cool\s*down)\b/i;
@@ -2374,7 +2433,7 @@ tr.race td {
 
   function updateResetVisibility(rows) {
     var isDefault = JSON.stringify(rows) === JSON.stringify(DEFAULT_RACES);
-    $('#rc-reset').hidden = isDefault;
+    $('#rc-reset').hidden = IN_CLAUDE || isDefault;
   }
 
   function normEv(rows) {
@@ -2447,7 +2506,7 @@ tr.race td {
       var p = t.split('-').map(Number);
       return p[2] + ' ' + MON[p[1] - 1] + ' ' + p[0];
     };
-    var autoBadge = syncCfg.url ? (' · Auto-Sync + Calendar aktif' + (syncCfg.lastSync ? ' (' + syncCfg.lastSync + ')' : '')) : '';
+    var autoBadge = syncCfg.lastSync ? ' · data tambahan dimuat ' + syncCfg.lastSync : '';
     $('#sync-txt').textContent = 'Strava · sinkron ' + fmt(ASOF) + ' · Apple Health sampai ' + fmt(HASOF) + autoBadge;
   }
 
@@ -2511,6 +2570,7 @@ tr.race td {
     var msg = $('#rc-msg');
     list.textContent = '';
 
+    $('#rc-add').hidden = !canWrite;
     var rows = normEv(raceList);
     var isPast = function(r) {
       return r.status ? r.status === 'FINISHED' : isoU(r.endDate || r.date) < todayU;
@@ -2524,10 +2584,11 @@ tr.race td {
 
     if (!rows.length) {
       msg.hidden = false;
-      msg.textContent = 'Belum ada lomba di daftar. Klik "+ Tambah lomba" untuk menambahkan.';
+      msg.textContent = 'Belum ada lomba di daftar.';
       return;
     }
-    msg.hidden = true;
+    msg.hidden = !raceDbError;
+    msg.textContent = raceDbError;
 
     var shown = 0, hist = false;
     rows.forEach(function(r) {
@@ -2585,11 +2646,12 @@ tr.race td {
       x.textContent = 'Hapus';
       x.setAttribute('aria-label', 'Hapus ' + r.name);
       x.addEventListener('click', function() {
-        raceList = raceList.filter(function(item) { return item.id !== r.id; });
-        saveRaces(raceList);
-        syncAllRaceDependents();
+        if (x.dataset.armed) { removeRace(r); return; }
+        x.dataset.armed = '1';
+        x.textContent = 'Yakin hapus?';
+        setTimeout(function() { delete x.dataset.armed; x.textContent = 'Hapus'; }, 4000);
       });
-      c.appendChild(x);
+      if (canWrite) c.appendChild(x);
 
       li.appendChild(d);
       li.appendChild(m);
@@ -2848,11 +2910,11 @@ tr.race td {
     s += '<line x1="' + L + '" x2="' + (W - Rr) + '" y1="' + y(yMin) + '" y2="' + y(yMin) + '" stroke="var(--axis)"/>';
 
     ZR.forEach(function(r, i) {
-      s += '<line x1="' + x(i) + '" x2="' + x(i) + '" y1="' + y(r.min) + '" y2="' + y(r.max) + '" stroke="var(--ink-3)" stroke-width="2" stroke-linecap="round"/>' +
+      s += '<line x1="' + x(i) + '" x2="' + x(i) + '" y1="' + y(r.min || r.avg) + '" y2="' + y(r.max) + '" stroke="var(--ink-3)" stroke-width="2" stroke-linecap="round"/>' +
            '<circle cx="' + x(i) + '" cy="' + y(r.avg) + '" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>';
     });
 
-    var step = sl < 34 ? 2 : 1;
+    var step = Math.max(1, Math.ceil(30 / sl));
     ZR.forEach(function(r, i) {
       if (i > 0 && ZR[i - 1].d === r.d) return;
       if (i % step === 0) {
@@ -2865,15 +2927,15 @@ tr.race td {
 
     hover(el, $('svg', el), { L: L, sl: sl, n: n, W: W }, function(i) {
       var r = ZR[i];
-      return '<b>' + dmyS(r.d) + ' 2026</b><br>' +
+      return '<b>' + dmyS(r.d) + ' ' + pd(r.d).y + '</b><br>' +
         '<i class="k-dot"></i>Rata-rata ' + r.avg + ' bpm (Z' + zoneOf(r.avg) + ')<br>' +
-        '<span class="mut">Min ' + r.min + ' · maks ' + r.max + ' bpm (Z' + zoneOf(r.max) + ')<br>' +
+        '<span class="mut">' + (r.min ? 'Min ' + r.min + ' · ' : '') + 'maks ' + r.max + ' bpm (Z' + zoneOf(r.max) + ')<br>' +
         r.dur + ' menit · ' + f1(r.km) + ' km</span>';
     });
   }
 
   function recovery() {
-    var W = HEALTH.weeks.filter(function(w) { return w.rhr_n >= 5; });
+    var W = HEALTH.weeks.filter(function(w) { return w.rhr_n >= 5 && w.hrv_n >= 5; });
     var n = W.length;
     var first = W[0];
     var last = W[n - 1];
@@ -2907,8 +2969,9 @@ tr.race td {
       s += '<circle cx="' + x(n - 1) + '" cy="' + y(e[key]) + '" r="4" fill="var(--plan)" stroke="var(--surface)" stroke-width="2"/>' +
            '<text class="lab" x="' + (x(n - 1) - 8) + '" y="' + (y(e[key]) + (down ? -9 : 15)) + '" text-anchor="end">' + f1(e[key]) + '</text>';
 
+      var every = Math.max(3, Math.ceil(50 / sl));
       W.forEach(function(w, i) {
-        if (i % 3 === 0) {
+        if (i % every === 0) {
           s += '<text class="ax" x="' + x(i) + '" y="' + (H - B + 15) + '" text-anchor="middle">' + dmyS(w.start) + '</text>';
         }
       });
@@ -3086,11 +3149,9 @@ tr.race td {
     };
     if (end && end !== date) rec.endDate = end;
 
-    raceList.push(rec);
-    saveRaces(raceList);
     this.reset();
     $('#rc-add').open = false;
-    syncAllRaceDependents();
+    addRace(rec);
   });
 
   $('#rc-reset').addEventListener('click', function() {
@@ -3202,7 +3263,7 @@ tr.race td {
       var realIdx = userWorkouts.length - 1 - revIdx;
       var detail = (w.km > 0 ? f(w.km) + ' km · ' : '') + (w.duration ? w.duration + ' mnt' : '') + (w.avgHr ? ' · HR ' + w.avgHr : '');
       return '<li class="log-item">' +
-        '<div><b>' + esc(w.date) + ' · ' + (typeLabel[w.type] || w.type) + '</b><br><small>' + esc(detail) + (w.note ? ' · ' + esc(w.note) : '') + '</small></div>' +
+        '<div><b>' + esc(w.date) + ' · ' + (typeLabel[w.type] || w.type) + '</b><br><small>' + esc(detail) + (w.note ? ' · ' + esc(w.note) : '') + (inBaseData(w) ? ' · sudah ada di data dasar, tidak dihitung lagi' : '') + '</small></div>' +
         '<div class="mini-act-group">' +
           '<button type="button" class="mini-btn" data-edit-idx="' + realIdx + '">Edit</button>' +
           '<button type="button" class="mini-btn del" data-del-idx="' + realIdx + '">Hapus</button>' +
@@ -3277,6 +3338,8 @@ tr.race td {
     if (!item.date) return;
 
     if (existingItem) {
+      item.sync = !isManualEntry(existingItem);
+      item.srcSig = existingItem.srcSig || workoutSig(existingItem);
       userWorkouts[Number(editId)] = item;
     } else {
       userWorkouts.push(item);
@@ -3306,12 +3369,12 @@ tr.race td {
     saveUserHealth();
     renderAllDashboard();
     var msg = $('#hl-msg');
-    msg.textContent = 'Data pemulihan diperbarui!';
+    msg.textContent = 'Tersimpan. Grafik menampilkan minggu dengan minimal 5 data.';
     setTimeout(function() { msg.textContent = ''; }, 3000);
   });
 
   $('#export-json-btn').addEventListener('click', function() {
-    var blob = new Blob([JSON.stringify({
+    var text = JSON.stringify({
       version: 1,
       exportedAt: new Date().toISOString(),
       syncCfg: syncCfg,
@@ -3319,13 +3382,22 @@ tr.race td {
       workouts: userWorkouts,
       health: userHealthLogs,
       offDays: offDaysMap
-    }, null, 2)], { type: 'application/json' });
+    }, null, 2);
+    var name = 'roadmap-hm-2027-backup-' + iso(todayU) + '.json';
+    var out = $('#backup-msg');
+    if (IN_CLAUDE) {
+      window.claude.use('downloads').then(function(dl) {
+        if (!dl) { out.textContent = 'Unduhan tidak tersedia di tampilan ini.'; return; }
+        return dl.save({ filename: name, data: text }).then(function() { out.textContent = 'File cadangan disimpan.'; });
+      }).catch(function() { out.textContent = 'Unduhan dibatalkan atau gagal.'; });
+      return;
+    }
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'roadmap-hm-2027-backup-' + iso(todayU) + '.json';
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.download = name;
     a.click();
     URL.revokeObjectURL(a.href);
-    $('#backup-msg').textContent = 'File cadangan berhasil diunduh.';
+    out.textContent = 'File cadangan diunduh.';
   });
 
   $('#import-json-input').addEventListener('change', function(e) {
@@ -3336,8 +3408,17 @@ tr.race td {
       try {
         var obj = JSON.parse(String(reader.result || '{}'));
         if (Array.isArray(obj.races)) {
-          raceList = obj.races.filter(function(r) { return !isTrainingSession(r); });
-          saveRaces(raceList);
+          var incoming = obj.races.filter(function(r) { return r && r.name && !isTrainingSession(r); });
+          if (!IN_CLAUDE) {
+            raceList = incoming;
+            saveRaces(raceList);
+          } else if (canWrite && raceColl) {
+            var have = {};
+            raceList.forEach(function(r) { have[normDateStr(r.date)] = true; });
+            incoming.forEach(function(r) {
+              if (!have[normDateStr(r.date)]) { have[normDateStr(r.date)] = true; addRace(r); }
+            });
+          }
         }
         if (Array.isArray(obj.workouts)) {
           userWorkouts = obj.workouts.map(function(w) { w.date = normDateStr(w.date); return w; });
@@ -3384,14 +3465,17 @@ tr.race td {
     userWorkouts = [];
     userHealthLogs = [];
     offDaysMap = {};
-    raceList = DEFAULT_RACES.map(function(r) { return Object.assign({}, r); });
+    syncCfg.lastSync = '';
+    saveSyncCfg();
+    if (!IN_CLAUDE) {
+      raceList = DEFAULT_RACES.map(function(r) { return Object.assign({}, r); });
+      saveRaces(raceList);
+    }
     saveUserWorkouts();
     saveUserHealth();
     saveOffDays();
-    saveRaces(raceList);
-    updateResetVisibility(raceList);
     renderAllDashboard();
-    $('#backup-msg').textContent = 'Seluruh data tambahan telah direset ke kondisi awal.';
+    $('#backup-msg').textContent = IN_CLAUDE ? 'Data tambahan direset. Daftar lomba tersimpan tidak diubah.' : 'Data tambahan dan daftar lomba direset ke awal.';
   });
 
   /* ========================================================================
@@ -3411,9 +3495,17 @@ tr.race td {
   if (manDateEl) manDateEl.value = iso(todayU);
   if (hlDateEl) hlDateEl.value = iso(todayU);
 
-  if (syncCfg.url && syncCfg.autoOnLoad) {
+  if (IN_CLAUDE) {
+    $('#open-sync-btn').textContent = '+ Update Data';
+    $('#sync-panel h2').textContent = 'Update Data Latihan';
+    $('[data-tab="pane-auto"]').textContent = 'Tempel Data Sync';
+    $('#sync-submit-btn').textContent = 'Simpan URL';
+    $('#auto-sync-label').hidden = true;
+    runAutoSync(false);
+  } else if (syncCfg.url && syncCfg.autoOnLoad) {
     runAutoSync(false);
   }
+  initRaceDb();
 
   var lastW = 0;
   if (window.ResizeObserver) {
