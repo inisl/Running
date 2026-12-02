@@ -958,6 +958,41 @@ main .pad {
   margin-top: 4px;
 }
 
+/* Rekomendasi hidrasi & nutrisi per jenis sesi */
+.hyd {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 3px 10px 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 500 11px/1.45 var(--mono);
+}
+
+.hyd::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--plan);
+}
+
+.hyd b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.day.is-off .hyd {
+  opacity: 0.85;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -2672,6 +2707,15 @@ tr.race td {
   }
 
   var DAYN = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+  // Rekomendasi hidrasi & nutrisi berdasarkan JENIS sesi (bukan nama hari)
+  var HYD = {
+    long: 'LNT + Energy Gel (1 gel tiap 40–45 mnt)',
+    hi: 'Pocari Sweat',
+    mix: 'Pocari Sweat + Air Putih',
+    easy: 'Air Putih (atau LNT jika keringat berlebih)',
+    rest: 'Air Putih'
+  };
   function template() {
     var w = WK[CUR];
     var d0 = weekDate(CUR);
@@ -2679,20 +2723,20 @@ tr.race td {
     var yr = d0.getUTCFullYear();
     $('#tpl-badge').textContent = 'Minggu ' + (CUR + 1) + ' · ' + dm(d0) + '–' + dm(d1) + ' ' + yr;
 
-    var sat = ['Sepeda Statis', 'Pemanasan 5 menit · 20–40 menit Z2 di resistance 2 · pendinginan 5 menit.', 'HR 119–147', 'bike'];
-    var sun = ['Long Run', 'Santai, boleh jalan 1 menit tiap 20 menit. Patokan minggu ini ' + f(w[0]) + ' km.', 'HR 148–158', 'run'];
+    var sat = ['Sepeda Statis', 'Pemanasan 5 menit · 20–40 menit Z2 di resistance 2 · pendinginan 5 menit.', 'HR 119–147', 'bike', 'mix'];
+    var sun = ['Long Run', 'Santai, boleh jalan 1 menit tiap 20 menit. Patokan minggu ini ' + f(w[0]) + ' km.', 'HR 148–158', 'run', 'long'];
 
     if (w.ev) {
-      sat = ['Sepeda Statis', 'Ringan saja, 20 menit Z2. Besok lomba.', 'HR 119–147', 'bike'];
-      sun = [w.ev.name, (CUR === 31 ? 'Half marathon 21,1 km di pace 9:00/km.' : 'Hari lomba menggantikan long run. Pemanasan ringan sebelum start.'), 'Lomba', 'run'];
+      sat = ['Sepeda Statis', 'Ringan saja, 20 menit Z2. Besok lomba.', 'HR 119–147', 'bike', 'mix'];
+      sun = [w.ev.name, (CUR === 31 ? 'Half marathon 21,1 km di pace 9:00/km.' : 'Hari lomba menggantikan long run. Pemanasan ringan sebelum start.'), 'Lomba', 'run', w.ev.km >= 10 ? 'long' : 'easy'];
     }
 
     var D = [
-      ['Push + Easy Run', 'Upper body (push), lalu easy run Z2 5,6 km dalam 1 jam (± ' + pk(5.6) + '/km, treadmill ± 5,6 km/jam).', 'HR ≤ 147', 'run'],
-      ['Interval Run', 'Treadmill: pemanasan 10 menit · 6 × 3 menit di 7,1 km/jam (± ' + pk(7.1) + '/km) · jeda 2–3 menit di 3,5 km/jam (± ' + pk(3.5) + '/km) · pendinginan 10 menit. Jarak total sesi per fase ada di tabel Patokan per fase.', 'HR kerja 163–177', 'run'],
-      ['Lower Body', 'Squat atau leg press, RDL, split squat, calf raise · 30–40 menit. Beban kaki berat dijaga 4 hari sebelum long run.', '', 'str'],
-      ['Rest Day', 'Istirahat penuh, tidur, nutrisi, jalan santai boleh.', '', 'rest'],
-      ['Pull + Easy Run + Strides', 'Upper body (pull), lalu easy run Z2 5,6 km dalam 1 jam (treadmill ± 5,6 km/jam). Akhiri dengan strides 4–6 × 15–20 detik, jalan penuh di antaranya.', 'HR ≤ 147', 'run'],
+      ['Push + Easy Run', 'Upper body (push), lalu easy run Z2 5,6 km dalam 1 jam (± ' + pk(5.6) + '/km, treadmill ± 5,6 km/jam).', 'HR ≤ 147', 'run', 'easy'],
+      ['Interval Run', 'Treadmill: pemanasan 10 menit · 6 × 3 menit di 7,1 km/jam (± ' + pk(7.1) + '/km) · jeda 2–3 menit di 3,5 km/jam (± ' + pk(3.5) + '/km) · pendinginan 10 menit. Jarak total sesi per fase ada di tabel Patokan per fase.', 'HR kerja 163–177', 'run', 'hi'],
+      ['Lower Body', 'Squat atau leg press, RDL, split squat, calf raise · 30–40 menit. Beban kaki berat dijaga 4 hari sebelum long run.', '', 'str', 'mix'],
+      ['Rest Day', 'Istirahat penuh, tidur, nutrisi, jalan santai boleh.', '', 'rest', 'rest'],
+      ['Pull + Easy Run + Strides', 'Upper body (pull), lalu easy run Z2 5,6 km dalam 1 jam (treadmill ± 5,6 km/jam). Akhiri dengan strides 4–6 × 15–20 detik, jalan penuh di antaranya.', 'HR ≤ 147', 'run', 'easy'],
       sat,
       sun
     ];
@@ -2733,9 +2777,13 @@ tr.race td {
           '</button>'
         : '';
 
+      // Hari latihan yang dimatikan (OFF) diperlakukan seperti hari istirahat
+      var hydKey = (isOff && canToggleOff) ? 'rest' : d[4];
+      var hydHtml = '<div class="hyd" role="note"><b>Hidrasi:</b> ' + HYD[hydKey] + '</div>';
+
       return '<li class="day' + (isToday ? ' today' : '') + (isOff && canToggleOff ? ' is-off' : '') + '">' +
         '<div class="d"><b>' + DAYN[k] + (isToday ? ' · hari ini' : '') + '</b><span>' + dm(new Date(t)) + '</span></div>' +
-        '<div class="m"><b>' + d[0] + '</b><p>' + d[1] + '</p>' + a2 + '</div>' +
+        '<div class="m"><b>' + d[0] + '</b><p>' + d[1] + '</p>' + hydHtml + a2 + '</div>' +
         '<div class="chips">' +
           (d[2] ? '<span class="chip">' + d[2] + '</span>' : '') +
           '<span class="chip ' + (st === 'done' ? 'done' : st === 'missed' ? 'missed' : st === 'off' ? 'off' : '') + '">' + lbl + '</span>' +
