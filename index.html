@@ -2106,7 +2106,6 @@ tr.race td {
       var dStr = normDateStr(h.date);
       var tU = isoU(dStr);
       if (isNaN(tU)) return;
-      // tanggal yang sudah tercakup data dasar tidak dihitung dua kali
       if (tU >= isoU(BASE_HEALTH.weeks[0].start) && tU <= isoU(BASE_HEALTH_END)) return;
       if (tU > isoU(HASOF)) {
         HASOF = dStr;
@@ -2218,7 +2217,6 @@ tr.race td {
         };
         if (eStr && eStr !== dStr) candidate.endDate = eStr;
 
-        // Abaikan sesi latihan harian agar tidak masuk ke Kalender Lomba
         if (isNaN(isoU(dStr)) || isTrainingSession(candidate) || takenDates[dStr]) return;
 
         takenDates[dStr] = true;
@@ -2359,8 +2357,8 @@ tr.race td {
   var RACES_KEY = 'hm2027_races_v1';
   var raceList = [];
   var IN_CLAUDE = !!(window.claude && window.claude.use);
-  var raceColl = null;           // database lomba milik artifact
-  var canWrite = !IN_CLAUDE;     // di luar claude.ai: simpan di browser
+  var raceColl = null;
+  var canWrite = !IN_CLAUDE;
   var raceDbError = '';
 
   var raceKey = function(r) { return String(r.name || '').toLowerCase().replace(/[^a-z0-9]/g, '') + '|' + normDateStr(r.date); };
@@ -2417,21 +2415,17 @@ tr.race td {
     }).catch(function() { clearTimeout(timer); fail(); });
   }
 
-  // Filter: abaikan jadwal latihan harian agar tidak masuk ke Kalender Lomba & Riwayat
   function isTrainingSession(r) {
     if (!r) return true;
     var name = String(r.name || '').toLowerCase();
     var note = String(r.note || '').toLowerCase();
     var dist = String(r.dist || '').toLowerCase();
 
-    // Lomba yang Anda tambahkan sendiri tidak disaring
     if (!r.fromGcal && note.indexOf('google calendar') < 0) return false;
 
-    // Pola nama sesi latihan rutin
     var trainingRegex = /\b(easy\s*run|long\s*run|interval|strides|tempo|recovery\s*run|push|pull|lower\s*body|upper\s*body|strength|gym|sepeda|cycling|mobility|rest\s*day|jalan\s*santai|warm\s*up|cool\s*down)\b/i;
     if (trainingRegex.test(name)) return true;
 
-    // Jika berasal dari Google Calendar namun bukan event lomba resmi
     if ((r.fromGcal || note.indexOf('sinkron dari google calendar') >= 0 || note.indexOf('google calendar') >= 0) && (dist === 'lainnya' || dist === '')) {
       var raceKeywordRegex = /\b(race|lomba|marathon|half\s*marathon|\bhm\b|\bfm\b|\b5k\b|\b10k\b|\b15k\b|\b21k\b|\b42k\b|hyrox|run\s*\d+|jakim|maybank|bfi|jrf|capital\s*market)\b/i;
       if (!raceKeywordRegex.test(name)) return true;
@@ -2446,7 +2440,6 @@ tr.race td {
       if (raw) {
         var parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length) {
-          // Bersihkan item latihan harian yang sudah terlanjur tersimpan di localStorage
           var cleaned = parsed.filter(function(r) { return !isTrainingSession(r); });
           if (cleaned.length !== parsed.length) {
             saveRaces(cleaned);
@@ -2747,7 +2740,7 @@ tr.race td {
       var rec = REC[dIso];
       var isToday = (t === todayU);
       var isOff = !!offDaysMap[dIso];
-      var st = rec ? 'done' : (d[3] === 'rest' ? 'rest' : (isOff ? 'off' : (t < todayU ? 'missed' : 'planned')));
+      var st = isOff ? 'off' : (rec ? 'done' : (d[3] === 'rest' ? 'rest' : (t < todayU ? 'missed' : 'planned')));
       var lbl = { done: 'Selesai', rest: 'Istirahat', off: 'OFF (Istirahat)', missed: 'Terlewat', planned: 'Terjadwal' }[st];
       var a2 = '';
 
@@ -2769,7 +2762,7 @@ tr.race td {
         a2 = '<p class="a">Tercatat: ' + parts.join(' · ') + '</p>' + actionBtns;
       }
 
-      var canToggleOff = !rec && d[3] !== 'rest';
+      var canToggleOff = d[3] !== 'rest';
       var isOn = !isOff;
       var toggleHtml = canToggleOff
         ? '<button type="button" class="sw-toggle" role="switch" aria-checked="' + isOn + '" data-off-date="' + dIso + '" title="Klik untuk ubah jadwal latihan ON / OFF">' +
