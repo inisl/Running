@@ -1879,7 +1879,8 @@ tr.race td {
     '2026-11-28': { bike: 60, bhr: 137, bmax: 148 },
     '2026-11-29': { run: 5.34, src: 'Strava, waktu bergerak 45:51', hr: 167, hrmax: 180 },
     '2026-12-01': { run: 5, src: 'treadmill, 58 menit', hr: 142, hrmax: 164, str: 25 },
-    '2026-12-02': { str: 41, bike: 30, bhr: 138, bmax: 152 }
+    '2026-12-02': { str: 41, bike: 30, bhr: 138, bmax: 152 },
+    '2026-12-04': { run: 5, src: 'treadmill, 53:54', hr: 145, hrmax: 166, str: 28 }
   };
 
   var BASE_HEALTH = {
@@ -1926,7 +1927,8 @@ tr.race td {
     { d: '2026-11-24', dur: 60, km: 5.3, avg: 147, max: 166, min: 123 },
     { d: '2026-11-27', dur: 60, km: 7.85, avg: 147, max: 165, min: 121 },
     { d: '2026-11-29', dur: 46, km: 5.34, avg: 167, max: 180, min: 118 },
-    { d: '2026-12-01', dur: 58, km: 5, avg: 142, max: 164, min: 117 }
+    { d: '2026-12-01', dur: 58, km: 5, avg: 142, max: 164, min: 117 },
+    { d: '2026-12-04', dur: 54, km: 5, avg: 145, max: 166, min: 119 }
   ];
 
   var BASE_ACT = {
@@ -1934,14 +1936,14 @@ tr.race td {
     1: { km: 28.03, runs: 5, str: 3 },
     2: { km: 35.07, runs: 4, str: 3 },
     3: { km: 24.19, runs: 4, str: 3 },
-    4: { km: 5, runs: 1, str: 2 }
+    4: { km: 10, runs: 2, str: 3 }
   };
 
   var REC = {};
   var HEALTH = {};
   var ZR = [];
   var ACT = {};
-  var ASOF = '2026-12-02';
+  var ASOF = '2026-12-04';
   var HASOF = '2026-12-02';
 
   /* ========================================================================
@@ -2020,7 +2022,7 @@ tr.race td {
     ].join('|');
   }
 
-  var BASE_CUTOFF = '2026-12-02';   // data dasar sudah memuat latihan sampai tanggal ini
+  var BASE_CUTOFF = '2026-12-04';   // data dasar sudah memuat latihan sampai tanggal ini
   var BASE_HEALTH_END = '2026-12-02';
 
   function isManualEntry(w) { return String(w.id || '').indexOf('man-') === 0 && !w.sync; }
@@ -2040,7 +2042,7 @@ tr.race td {
     HEALTH = JSON.parse(JSON.stringify(BASE_HEALTH));
     ZR = BASE_ZR.slice();
     ACT = JSON.parse(JSON.stringify(BASE_ACT));
-    ASOF = '2026-12-02';
+    ASOF = '2026-12-04';
     HASOF = '2026-12-02';
 
     var latestDateU = isoU(ASOF);
