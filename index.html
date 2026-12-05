@@ -1880,7 +1880,8 @@ tr.race td {
     '2026-11-29': { run: 5.34, src: 'Strava, waktu bergerak 45:51', hr: 167, hrmax: 180 },
     '2026-12-01': { run: 5, src: 'treadmill, 58 menit', hr: 142, hrmax: 164, str: 25 },
     '2026-12-02': { str: 41, bike: 30, bhr: 138, bmax: 152 },
-    '2026-12-04': { run: 5, src: 'treadmill, 53:54', hr: 145, hrmax: 166, str: 28 }
+    '2026-12-04': { run: 5, src: 'treadmill, 53:54', hr: 145, hrmax: 166, str: 28 },
+    '2026-12-05': { bike: 76, bhr: 139, bmax: 150 }
   };
 
   var BASE_HEALTH = {
@@ -1943,7 +1944,7 @@ tr.race td {
   var HEALTH = {};
   var ZR = [];
   var ACT = {};
-  var ASOF = '2026-12-04';
+  var ASOF = '2026-12-05';
   var HASOF = '2026-12-02';
 
   /* ========================================================================
@@ -2022,7 +2023,7 @@ tr.race td {
     ].join('|');
   }
 
-  var BASE_CUTOFF = '2026-12-04';   // data dasar sudah memuat latihan sampai tanggal ini
+  var BASE_CUTOFF = '2026-12-05';   // data dasar sudah memuat latihan sampai tanggal ini
   var BASE_HEALTH_END = '2026-12-02';
 
   function isManualEntry(w) { return String(w.id || '').indexOf('man-') === 0 && !w.sync; }
@@ -2042,7 +2043,7 @@ tr.race td {
     HEALTH = JSON.parse(JSON.stringify(BASE_HEALTH));
     ZR = BASE_ZR.slice();
     ACT = JSON.parse(JSON.stringify(BASE_ACT));
-    ASOF = '2026-12-04';
+    ASOF = '2026-12-05';
     HASOF = '2026-12-02';
 
     var latestDateU = isoU(ASOF);
