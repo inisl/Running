@@ -1944,7 +1944,7 @@ tr.race td {
   var HEALTH = {};
   var ZR = [];
   var ACT = {};
-  var ASOF = '2026-12-05';
+  var ASOF = '2026-12-07';
   var HASOF = '2026-12-02';
 
   /* ========================================================================
@@ -2023,7 +2023,7 @@ tr.race td {
     ].join('|');
   }
 
-  var BASE_CUTOFF = '2026-12-05';   // data dasar sudah memuat latihan sampai tanggal ini
+  var BASE_CUTOFF = '2026-12-07';   // data dasar sudah memuat latihan sampai tanggal ini
   var BASE_HEALTH_END = '2026-12-02';
 
   function isManualEntry(w) { return String(w.id || '').indexOf('man-') === 0 && !w.sync; }
@@ -2043,7 +2043,7 @@ tr.race td {
     HEALTH = JSON.parse(JSON.stringify(BASE_HEALTH));
     ZR = BASE_ZR.slice();
     ACT = JSON.parse(JSON.stringify(BASE_ACT));
-    ASOF = '2026-12-05';
+    ASOF = '2026-12-07';
     HASOF = '2026-12-02';
 
     var latestDateU = isoU(ASOF);
