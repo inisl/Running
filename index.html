@@ -711,6 +711,12 @@ main .pad {
   margin-top: 2px;
 }
 
+.rc .rs {
+  font: 500 12.5px var(--mono);
+  color: var(--ink);
+  margin-top: 4px;
+}
+
 .rc .cd {
   font: 500 12px var(--mono);
   color: var(--accent);
@@ -1871,6 +1877,18 @@ tr.race td {
     { id: 'def-5', name: 'Maybank Marathon Bali', date: '2027-08-20', endDate: '2027-08-22', dist: 'Half Marathon', note: 'Gianyar, Bali · B-Race musim panas' }
   ];
 
+  // Hasil lomba selesai (Strava): jarak, pace rata-rata, waktu bergerak
+  var RACE_RESULTS = [
+    { date: '2026-10-24', re: /jrf/i, km: '5,12', pace: '8:34', time: '43:54' },
+    { date: '2026-11-29', re: /capital\s*market/i, km: '5,34', pace: '8:35', time: '45:51' }
+  ];
+  function raceResult(r) {
+    for (var i = 0; i < RACE_RESULTS.length; i++) {
+      if (RACE_RESULTS[i].date === r.date && RACE_RESULTS[i].re.test(String(r.name))) return RACE_RESULTS[i];
+    }
+    return null;
+  }
+
   var BASE_REC = {
     '2026-11-23': { run: 5.7, hr: 141, hrmax: 151, str: 44 },
     '2026-11-24': { run: 5.3, hr: 147, hrmax: 166 },
@@ -2676,6 +2694,13 @@ tr.race td {
         nt.className = 'nt';
         nt.textContent = r.note;
         m.appendChild(nt);
+      }
+      var rr = past ? raceResult(r) : null;
+      if (rr) {
+        var rs = document.createElement('div');
+        rs.className = 'rs';
+        rs.textContent = rr.km + ' km · ' + rr.pace + ' /km · ' + rr.time;
+        m.appendChild(rs);
       }
 
       var c = document.createElement('div');
