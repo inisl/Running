@@ -328,6 +328,7 @@ h1, h2, h3, p {
 
 .mini-act-group {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 6px;
 }
@@ -1854,14 +1855,15 @@ tr.race td {
   var BASE = WK.map(function(w) { return w.slice(); });
   var WSEL = 'jak';
 
-  var RACES = [
+  var DEFAULT_MAIN_RACES = [
     { i: 31, name: 'JAKIM', date: Date.UTC(2027, 5, 13), lab: '13 Jun 2027' },
     { i: null, name: 'Maybank', date: Date.UTC(2027, 7, 22), lab: '22 Agu 2027 (asumsi)' }
   ];
+  var RACES = DEFAULT_MAIN_RACES.map(function(r) { return Object.assign({}, r); });
 
   var PH = [
     null,
-    { name: "Base Building", per: "4 Nov – 31 Des 2026", easy: "5,6 km (1 jam)", int: "± 5–6 km (6 × 3 menit)", lr: "8–10 km", focus: "Aerobik Z2, interval Z4 pendek, kekuatan dasar" },
+    { name: "Base Building", per: "2 Nov – 31 Des 2026", easy: "5,6 km (1 jam)", int: "± 5–6 km (6 × 3 menit)", lr: "8–10 km", focus: "Aerobik Z2, interval Z4 pendek, kekuatan dasar" },
     { name: "Endurance Building", per: "1 Jan – 28 Feb 2027", easy: "5,6 km (1 jam)", int: "± 6–8 km (6 × 3 menit)", lr: "10–14 km", focus: "Long run naik bertahap ke 14 km, tempo dan threshold" },
     { name: "Evaluasi & Transisi", per: "1 – 31 Mar 2027", easy: "5,6 km (1 jam)", int: "± 6–8 km (sesuai evaluasi)", lr: "12–14 km", focus: "Tes 5K di W18, perbarui zona HR dan pace, transisi ke blok pace 9:00" },
     { name: "HM-Specific (JAKIM)", per: "1 Apr – 31 Mei 2027", easy: "5,6 km (1 jam)", int: "± 8–10 km (6 × 3 menit)", lr: "14–17,5 km", focus: "Blok pace 9:00, long run puncak 17,5 km di W29" },
@@ -1986,6 +1988,10 @@ tr.race td {
   var userHealthLogs = [];
   var offDaysMap = {};
 
+  function isAppsScriptUrl(u) {
+    return /^https:\/\/script\.google\.com\/(a\/)?macros\//i.test(String(u || '').trim());
+  }
+
   function loadStoredState() {
     try {
       var c = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || 'null');
@@ -1996,7 +2002,7 @@ tr.race td {
       }
       var params = new URLSearchParams(window.location.search);
       var qUrl = params.get('sync_url');
-      if (qUrl && /^https?:\/\//i.test(qUrl)) {
+      if (isAppsScriptUrl(qUrl)) {
         syncCfg.url = qUrl.trim();
         syncCfg.autoOnLoad = true;
         saveSyncCfg();
@@ -2092,7 +2098,15 @@ tr.race td {
       if (type === 'run') {
         r.run = Math.round(((r.run || 0) + km) * 100) / 100;
         if (note) r.src = note;
-        if (avgHr > 0) r.hr = r.hr ? Math.round((r.hr + avgHr) / 2) : avgHr;
+        if (avgHr > 0) {
+          if (!r._hrN) {
+            r._hrSum = r.hr ? r.hr : 0;
+            r._hrN = r.hr ? 1 : 0;
+          }
+          r._hrSum += avgHr;
+          r._hrN += 1;
+          r.hr = Math.round(r._hrSum / r._hrN);
+        }
         if (maxHr > 0) r.hrmax = Math.max(r.hrmax || 0, maxHr);
 
         if (avgHr > 0) {
@@ -2287,7 +2301,10 @@ tr.race td {
       return;
     }
 
-    if (testLink) testLink.href = url;
+    if (testLink) {
+      if (/^https?:\/\//i.test(url)) testLink.href = url;
+      else testLink.removeAttribute('href');
+    }
 
     if (IN_CLAUDE) {
       statusEl.className = 'status-pill';
@@ -2323,6 +2340,10 @@ tr.race td {
     }
 
     function tryJsonpFallback(origErr) {
+      if (!isAppsScriptUrl(url)) {
+        onSyncError(origErr);
+        return;
+      }
       var cbName = '__hmSyncCb_' + Date.now();
       var script = document.createElement('script');
       var timer = setTimeout(function() {
@@ -2539,6 +2560,25 @@ tr.race td {
       w[1] = BASE[i][1];
       w[3] = BASE[i][3];
       delete w.ev;
+    });
+
+    RACES = DEFAULT_MAIN_RACES.map(function(def, idx) {
+      var re = idx === 0 ? /jakim/i : /maybank/i;
+      var found = (rows || []).find(function(r) {
+        return r && !isTrainingSession(r) && re.test(String(r.name || ''));
+      });
+      if (!found) return Object.assign({}, def);
+      var dStr = normDateStr(found.endDate || found.date);
+      var t = isoU(dStr);
+      if (isNaN(t)) return Object.assign({}, def);
+      var wk = Math.floor((t - START) / (7 * DAY));
+      var p = pd(dStr);
+      return {
+        i: (wk >= 0 && wk < N) ? wk : null,
+        name: def.name,
+        date: t,
+        lab: (idx === 1 && dStr === '2027-08-22') ? '22 Agu 2027 (asumsi)' : (p.d + ' ' + MON[p.m - 1] + ' ' + p.y)
+      };
     });
 
     (rows || []).forEach(function(r) {
@@ -2787,18 +2827,23 @@ tr.race td {
 
       if (rec) {
         var parts = [];
-        if (rec.run) parts.push('lari ' + f(rec.run) + ' km (' + (rec.src || 'treadmill') + ')' + (rec.hr ? ' · HR ' + rec.hr + ' / maks ' + rec.hrmax + ' bpm' : ''));
+        if (rec.run) parts.push('lari ' + f(rec.run) + ' km (' + esc(rec.src || 'treadmill') + ')' + (rec.hr ? ' · HR ' + rec.hr + ' / maks ' + rec.hrmax + ' bpm' : ''));
         if (rec.bike) parts.push('sepeda statis ' + rec.bike + ' mnt' + (rec.bhr ? ' · HR ' + rec.bhr + ' / maks ' + rec.bmax + ' bpm' : ''));
         if (rec.str) parts.push('beban ' + rec.str + ' mnt');
         if (rec.walk) parts.push('jalan ' + f(rec.walk) + ' km (tidak dihitung ke km lari)');
 
         var actionBtns = '';
         if (rec._userIdxs && rec._userIdxs.length) {
-          var lastIdx = rec._userIdxs[rec._userIdxs.length - 1];
-          actionBtns = '<div class="mini-act-group">' +
-            '<button type="button" class="mini-btn" data-edit-idx="' + lastIdx + '">Edit jarak/sesi</button>' +
-            '<button type="button" class="mini-btn del" data-del-idx="' + lastIdx + '">Hapus</button>' +
-          '</div>';
+          var typeShort = { run: 'Lari', str: 'Gym', bike: 'Sepeda', walk: 'Jalan' };
+          var multi = rec._userIdxs.length > 1;
+          actionBtns = '<div class="mini-act-group">' + rec._userIdxs.map(function(uIdx) {
+            var uw = userWorkouts[uIdx];
+            var typeLbl = uw ? (typeShort[normWorkoutType(uw.type)] || 'Sesi') : 'Sesi';
+            var lblEdit = multi ? ('Edit ' + typeLbl) : 'Edit jarak/sesi';
+            var lblDel = multi ? ('Hapus ' + typeLbl) : 'Hapus';
+            return '<button type="button" class="mini-btn" data-edit-idx="' + uIdx + '">' + lblEdit + '</button>' +
+              '<button type="button" class="mini-btn del" data-del-idx="' + uIdx + '">' + lblDel + '</button>';
+          }).join('') + '</div>';
         }
         a2 = '<p class="a">Tercatat: ' + parts.join(' · ') + '</p>' + actionBtns;
       }
@@ -2817,9 +2862,9 @@ tr.race td {
 
       return '<li class="day' + (isToday ? ' today' : '') + (isOff && canToggleOff ? ' is-off' : '') + '">' +
         '<div class="d"><b>' + DAYN[k] + (isToday ? ' · hari ini' : '') + '</b><span>' + dm(new Date(t)) + '</span></div>' +
-        '<div class="m"><b>' + d[0] + '</b><p>' + d[1] + '</p>' + hydHtml + a2 + '</div>' +
+        '<div class="m"><b>' + esc(d[0]) + '</b><p>' + esc(d[1]) + '</p>' + hydHtml + a2 + '</div>' +
         '<div class="chips">' +
-          (d[2] ? '<span class="chip">' + d[2] + '</span>' : '') +
+          (d[2] ? '<span class="chip">' + esc(d[2]) + '</span>' : '') +
           '<span class="chip ' + (st === 'done' ? 'done' : st === 'missed' ? 'missed' : st === 'off' ? 'off' : '') + '">' + lbl + '</span>' +
           toggleHtml +
         '</div>' +
@@ -2898,7 +2943,7 @@ tr.race td {
     RACES.forEach(function(r) {
       if (r.i == null) return;
       s += '<line x1="' + x(r.i) + '" x2="' + x(r.i) + '" y1="' + (T - 4) + '" y2="' + yb + '" stroke="var(--ink-2)"/>' +
-           '<text class="labm" x="' + (x(r.i) - 4) + '" y="' + (T - 10) + '" text-anchor="end">' + r.name + '</text>';
+           '<text class="labm" x="' + (x(r.i) - 4) + '" y="' + (T - 10) + '" text-anchor="end">' + esc(r.name) + '</text>';
     });
 
     s += '<path d="' + WK.map(function(w, i) {
@@ -2959,7 +3004,7 @@ tr.race td {
         'Target total lari ' + f(w[1]) + ' km' +
         (ACT[i] ? '<br>Aktual ' + f(ACT[i].km.toFixed(1)) + ' km' + (i === CUR ? ' (berjalan)' : '') : '') + '<br>' +
         (w.ev ? 'Event: ' + esc(w.ev.name) : 'Long run ' + f(w[0]) + ' km') + '<br>' +
-        '<span class="mut">Interval: ' + w[2] + '</span><br>' +
+        '<span class="mut">Interval: ' + esc(w[2]) + '</span><br>' +
         '<span class="mut">' + esc(w[3]) + '</span>';
     });
   }
@@ -3017,8 +3062,14 @@ tr.race td {
   }
 
   function recovery() {
-    var W = HEALTH.weeks.filter(function(w) { return w.rhr_n >= 5 && w.hrv_n >= 5; });
+    var W = (HEALTH.weeks || []).filter(function(w) { return w.rhr_n >= 5 && w.hrv_n >= 5; });
     var n = W.length;
+    if (!n) {
+      $('#rec-mini').innerHTML = '<div><div class="eyebrow">Pemulihan</div><b>Belum cukup data</b><span>Minimal 5 pengukuran per minggu</span></div>';
+      $('#c-rhr').innerHTML = '';
+      $('#c-hrv').innerHTML = '';
+      return;
+    }
     var first = W[0];
     var last = W[n - 1];
     var v = HEALTH.vo2;
@@ -3080,8 +3131,9 @@ tr.race td {
 
   function boxState(i) {
     var a = ACT[i];
+    if (started && i === CUR) return 'now';
     if (!a) return '';
-    if (started && i >= CUR) return 'now';
+    if (started && i > CUR) return 'now';
     var p = a.km / WK[i][1] * 100;
     return p > 110 ? 'over' : p >= 90 ? 'hit' : p >= 70 ? 'near' : 'low';
   }
@@ -3120,7 +3172,7 @@ tr.race td {
       var a = ACT[i];
       det.textContent = 'W' + (i + 1) + ' · ' + dm(d0) + ' – ' + dm(d1) + ' · ' + (a
         ? f1(a.km) + ' km dari target ' + f(w[1]) + ' km (' + Math.round(a.km / w[1] * 100) + '%), ' + a.runs + ' lari dan ' + a.str + ' sesi beban · ' + STAT[boxState(i)] + '.'
-        : 'belum berjalan. Target ' + f(w[1]) + ' km, ' + (w.ev ? 'event ' + w.ev.name : 'long run ' + f(w[0]) + ' km') + '.');
+        : (started && i === CUR ? 'sedang berjalan (belum ada catatan latihan). Target ' : 'belum berjalan. Target ') + f(w[1]) + ' km, ' + (w.ev ? 'event ' + w.ev.name : 'long run ' + f(w[0]) + ' km') + '.');
     };
   }
 
