@@ -1904,7 +1904,9 @@ tr.race td {
     '2026-12-05': { bike: 76, bhr: 139, bmax: 150 },
     '2026-12-07': { run: 5, src: 'treadmill, 53 menit', hr: 150, hrmax: 166, str: 39 },
     '2026-12-08': { run: 5.23, src: 'interval treadmill, 60 menit', hr: 138, hrmax: 164 },
-    '2026-12-09': { str: 45 }
+    '2026-12-09': { str: 45 },
+    '2026-12-11': { run: 2.2, src: 'Strava, 23 menit', hr: 134, hrmax: 157, str: 41 },
+    '2026-12-13': { run: 4.62, src: 'long run treadmill, 50 menit', hr: 145, hrmax: 162 }
   };
 
   var BASE_HEALTH = {
@@ -1954,7 +1956,9 @@ tr.race td {
     { d: '2026-12-01', dur: 58, km: 5, avg: 142, max: 164, min: 117 },
     { d: '2026-12-04', dur: 54, km: 5, avg: 145, max: 166, min: 119 },
     { d: '2026-12-07', dur: 53, km: 5, avg: 150, max: 166, min: 99 },
-    { d: '2026-12-08', dur: 60, km: 5.23, avg: 138, max: 164, min: 83 }
+    { d: '2026-12-08', dur: 60, km: 5.23, avg: 138, max: 164, min: 83 },
+    { d: '2026-12-11', dur: 23, km: 2.2, avg: 134, max: 157, min: 103 },
+    { d: '2026-12-13', dur: 50, km: 4.62, avg: 145, max: 162, min: 91 }
   ];
 
   var BASE_ACT = {
@@ -1963,14 +1967,14 @@ tr.race td {
     2: { km: 35.07, runs: 4, str: 3 },
     3: { km: 24.19, runs: 4, str: 3 },
     4: { km: 10, runs: 2, str: 3 },
-    5: { km: 10.23, runs: 2, str: 2 }
+    5: { km: 17.05, runs: 4, str: 3 }
   };
 
   var REC = {};
   var HEALTH = {};
   var ZR = [];
   var ACT = {};
-  var ASOF = '2026-12-09';
+  var ASOF = '2026-12-13';
   var HASOF = '2026-12-02';
 
   /* ========================================================================
@@ -2053,7 +2057,7 @@ tr.race td {
     ].join('|');
   }
 
-  var BASE_CUTOFF = '2026-12-09';   // data dasar sudah memuat latihan sampai tanggal ini
+  var BASE_CUTOFF = '2026-12-13';   // data dasar sudah memuat latihan sampai tanggal ini
   var BASE_HEALTH_END = '2026-12-02';
 
   function isManualEntry(w) { return String(w.id || '').indexOf('man-') === 0 && !w.sync; }
@@ -2073,7 +2077,7 @@ tr.race td {
     HEALTH = JSON.parse(JSON.stringify(BASE_HEALTH));
     ZR = BASE_ZR.slice();
     ACT = JSON.parse(JSON.stringify(BASE_ACT));
-    ASOF = '2026-12-09';
+    ASOF = '2026-12-13';
     HASOF = '2026-12-02';
 
     var latestDateU = isoU(ASOF);
